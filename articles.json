@@ -24,6 +24,12 @@
     "categories": ["Мемы"]
   },
   {
+    "id": "intel_and_not_celeron",
+    "title": "У меня интел а не целерон",
+    "file": "intel_and_not_celeron.md",
+    "categories": ["Мемы"]
+  },
+  {
     "id": "xiner",
     "title": "Xiner (aka zord/PurityMind)",
     "aliases": ["Хинер"],
@@ -42,6 +48,12 @@
     "title": "ruzlan_win10 (Руслан)",
     "aliases": ["Руся"],
     "file": "ruzlan.md",
-    "categories": ["Долбаёбы", "Персонажи", "Владельцы"]
+    "categories": ["Долбаёбы", "Персонажи"]
+  },
+  {
+    "id": "peredacha",
+    "title": "Передача владельца",
+    "file": "peredacha.md",
+    "categories": ["События"]
   }
 ]
