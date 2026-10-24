@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OMG SAMSA NOTE Wiki</title>
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<header id="top">
+  <button id="menu-btn" aria-label="Меню">☰</button>
+  <a id="logo" href="#/">OMG SAMSA NOTE Wiki</a>
+  <div id="search-box">
+    <input id="search" type="search" placeholder="Поиск по вики" autocomplete="off">
+    <div id="results" hidden></div>
+  </div>
+</header>
+
+<div id="layout">
+  <nav id="sidebar">
+    <h3>Навигация</h3>
+    <ul>
+      <li><a href="#/">Заглавная страница</a></li>
+      <li><a href="#/random">Случайная статья</a></li>
+    </ul>
+    <h3>Категории</h3>
+    <ul id="cats"></ul>
+    <h3>Все статьи</h3>
+    <ul id="all"></ul>
+  </nav>
+  <main id="content">
+    <h1 id="title"></h1>
+    <div id="toc" hidden></div>
+    <article id="article"></article>
+    <div id="categories"></div>
+  </main>
+</div>
+
+<script src="marked.min.js"></script>
+<script src="app.js?v=2"></script>
+</body>
+</html>

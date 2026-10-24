@@ -1,0 +1,47 @@
+[
+  {
+    "id": "main",
+    "title": "Заглавная страница",
+    "file": "main.md",
+    "categories": []
+  },
+  {
+    "id": "how-to-edit",
+    "title": "Как добавить статью",
+    "file": "how-to-edit.md",
+    "categories": ["Справка"]
+  },
+  {
+    "id": "markdown",
+    "title": "Разметка Markdown",
+    "file": "markdown.md",
+    "categories": ["Справка"]
+  },
+  {
+    "id": "memes",
+    "title": "Да завтра у нас",
+    "file": "da_zavtra_u_nas.md",
+    "categories": ["Мемы"]
+  },
+  {
+    "id": "xiner",
+    "title": "Xiner (aka zord/PurityMind)",
+    "aliases": ["Хинер"],
+    "file": "xiner.md",
+    "categories": ["Владельцы", "Персонажи"]
+  },
+  {
+    "id": "wiros",
+    "title": "Wiros (aka verex/Бутерброд)",
+    "aliases": ["Вирос"],
+    "file": "wiros.md",
+    "categories": ["Долбаёбы", "Персонажи"]
+  },
+  {
+    "id": "ruzlan",
+    "title": "ruzlan_win10 (Руслан) [DEPRECATED] ",
+    "aliases": ["Руся"],
+    "file": "ruzlan.md",
+    "categories": ["Долбаёбы", "Персонажи", "Владельцы"]
+  }
+]

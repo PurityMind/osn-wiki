@@ -1,0 +1,220 @@
+:root {
+  --bg: #f8f9fa;
+  --paper: #ffffff;
+  --text: #202122;
+  --muted: #54595d;
+  --link: #0645ad;
+  --link-visited: #0b0080;
+  --red: #ba0000;
+  --border: #a2a9b1;
+  --soft: #eaecf0;
+  --accent: #36c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.6 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+a.missing { color: var(--red); }
+
+/* ---------- Шапка ---------- */
+#top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+#logo {
+  font-family: Georgia, "Linux Libertine", serif;
+  font-size: 22px;
+  color: var(--text);
+  white-space: nowrap;
+}
+#logo:hover { text-decoration: none; }
+#menu-btn {
+  display: none;
+  background: none;
+  border: 0;
+  font-size: 22px;
+  cursor: pointer;
+  color: var(--text);
+}
+
+#search-box { position: relative; flex: 1; max-width: 520px; margin-left: auto; }
+#search {
+  width: 100%;
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--bg);
+  font-size: 14px;
+}
+#search:focus { outline: 2px solid var(--accent); background: #fff; }
+
+#results {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-top: 0;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, .15);
+  max-height: 60vh;
+  overflow-y: auto;
+}
+#results a {
+  display: block;
+  padding: 8px 12px;
+  color: var(--text);
+  border-bottom: 1px solid var(--soft);
+}
+#results a:hover, #results a.active { background: var(--soft); text-decoration: none; }
+#results b { color: var(--link); }
+#results small { display: block; color: var(--muted); }
+#results .none { padding: 10px 12px; color: var(--muted); }
+
+/* ---------- Макет ---------- */
+#layout {
+  display: flex;
+  max-width: 1200px;
+  margin: 0 auto;
+  align-items: flex-start;
+}
+
+#sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  padding: 16px;
+  font-size: 13.5px;
+  position: sticky;
+  top: 52px;
+  max-height: calc(100vh - 52px);
+  overflow-y: auto;
+}
+#sidebar h3 {
+  margin: 16px 0 4px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 2px;
+}
+#sidebar ul { list-style: none; margin: 0; padding: 0; }
+#sidebar li { padding: 2px 0; }
+#sidebar li a.current { font-weight: 600; color: var(--text); }
+
+#content {
+  flex: 1;
+  min-width: 0;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-top: 0;
+  padding: 20px 28px 32px;
+  min-height: calc(100vh - 52px);
+}
+
+/* ---------- Статья ---------- */
+#title {
+  font-family: Georgia, "Linux Libertine", serif;
+  font-weight: 400;
+  font-size: 2em;
+  margin: 0 0 12px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+#article h2 {
+  font-family: Georgia, "Linux Libertine", serif;
+  font-weight: 400;
+  font-size: 1.5em;
+  margin: 1.4em 0 .5em;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--border);
+}
+#article h3 { font-size: 1.2em; margin: 1.2em 0 .4em; }
+#article p { margin: .6em 0; }
+#article img { max-width: 100%; height: auto; }
+#article table { border-collapse: collapse; margin: 1em 0; background: var(--bg); }
+#article th, #article td { border: 1px solid var(--border); padding: 5px 10px; }
+#article th { background: var(--soft); }
+#article blockquote {
+  margin: 1em 0;
+  padding: 4px 16px;
+  border-left: 4px solid var(--border);
+  color: var(--muted);
+  background: var(--bg);
+}
+#article code {
+  background: var(--soft);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: .9em;
+}
+#article pre {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 10px 14px;
+  overflow-x: auto;
+}
+#article pre code { background: none; padding: 0; }
+
+#toc {
+  display: inline-block;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 8px 16px 8px 12px;
+  margin: 4px 0 12px;
+  font-size: 13.5px;
+}
+#toc[hidden], #results[hidden] { display: none; }
+#toc strong { display: block; text-align: center; margin-bottom: 4px; }
+#toc ol { margin: 0; padding-left: 20px; }
+#toc ol ol { padding-left: 18px; }
+
+#categories {
+  margin-top: 32px;
+  padding: 6px 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 13.5px;
+}
+#categories:empty { display: none; }
+#categories a { margin-right: 4px; }
+
+.cat-list { columns: 2 220px; }
+.notfound { color: var(--muted); }
+
+/* ---------- Мобильная версия ---------- */
+@media (max-width: 800px) {
+  #menu-btn { display: block; }
+  #logo { font-size: 18px; }
+  #sidebar {
+    position: fixed;
+    top: 52px;
+    left: 0;
+    bottom: 0;
+    max-height: none;
+    background: var(--paper);
+    border-right: 1px solid var(--border);
+    transform: translateX(-100%);
+    transition: transform .2s;
+    z-index: 9;
+  }
+  body.menu-open #sidebar { transform: none; }
+  #content { padding: 14px 14px 28px; border-left: 0; border-right: 0; }
+  #title { font-size: 1.6em; }
+}
