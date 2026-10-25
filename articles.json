@@ -41,14 +41,21 @@
     "title": "Wiros (aka verex/Бутерброд)",
     "aliases": ["Вирос"],
     "file": "wiros.md",
-    "categories": ["Долбаёбы", "Персонажи"]
+    "categories": ["Персонажи"]
   },
   {
     "id": "ruzlan",
     "title": "ruzlan_win10 (Руслан)",
     "aliases": ["Руся"],
     "file": "ruzlan.md",
-    "categories": ["Долбаёбы", "Персонажи"]
+    "categories": ["Персонажи"]
+  },
+  {
+    "id": "damir",
+    "title": "Дамир",
+    "aliases": ["У меня интел а не целерон"],
+    "file": "damir.md",
+    "categories": ["Персонажи"]
   },
   {
     "id": "peredacha",
