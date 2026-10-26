@@ -1,42 +1,243 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class="client-js">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OMG SAMSA NOTE Wiki</title>
-<link rel="stylesheet" href="style.css?v=2">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OMG SAMSA NOTE Wiki</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
-<body>
-<header id="top">
-  <button id="menu-btn" aria-label="Меню">☰</button>
-  <a id="logo" href="#/">OMG SAMSA NOTE Wiki</a>
-  <div id="search-box">
-    <input id="search" type="search" placeholder="Поиск по вики" autocomplete="off">
-    <div id="results" hidden></div>
-  </div>
-</header>
+<body class="mediawiki ltr sitedir-ltr mw-hide-empty-elt ns-0 skin-vector">
+  <a class="mw-jump-link" href="#content">Перейти к содержанию</a>
 
-<div id="layout">
-  <nav id="sidebar">
-    <h3>Навигация</h3>
-    <ul>
-      <li><a href="#/">Заглавная страница</a></li>
-      <li><a href="#/random">Случайная статья</a></li>
-    </ul>
-    <h3>Категории</h3>
-    <ul id="cats"></ul>
-    <h3>Все статьи</h3>
-    <ul id="all"></ul>
-  </nav>
-  <main id="content">
-    <h1 id="title"></h1>
-    <div id="toc" hidden></div>
-    <article id="article"></article>
-    <div id="categories"></div>
+  <div id="mw-page-base" class="noprint"></div>
+  <div id="mw-head-base" class="noprint"></div>
+
+  <!-- Header: Personal Tools, Vector Tabs, Search -->
+  <header id="mw-head" class="noprint">
+    <nav id="p-personal" aria-label="Персональные инструменты">
+      <ul id="p-personal-list">
+        <li id="pt-anonuserpage">
+          <svg class="mw-user-icon" width="14" height="14" viewBox="0 0 20 20" aria-hidden="true">
+            <path fill="currentColor" d="M10 0a10 10 0 1 0 10 10A10 10 0 0 0 10 0zm0 3a3.5 3.5 0 1 1-3.5 3.5A3.5 3.5 0 0 1 10 3zm0 14.2a7.2 7.2 0 0 1-5.18-2.22c.07-1.72 3.45-2.68 5.18-2.68s5.11.96 5.18 2.68A7.2 7.2 0 0 1 10 17.2z"/>
+          </svg>
+          <span class="mw-userlink">Не представился системе</span>
+        </li>
+        <li id="pt-anontalk"><a href="#/talk" id="link-talk" title="Страница обсуждения">Обсуждение</a></li>
+        <li id="pt-anoncontribs"><a href="#/recentchanges" title="Журнал последних правок">Вклад</a></li>
+        <li id="pt-createaccount"><a href="#/wiki/how-to-edit" title="Руководство по участию">Создать учётную запись</a></li>
+        <li id="pt-login"><a href="#/special/login" id="link-login" title="Вход в систему">Войти</a></li>
+      </ul>
+    </nav>
+
+    <div id="left-navigation">
+      <nav id="p-namespaces" class="vectorTabs" aria-label="Пространства имён">
+        <ul id="namespace-tabs">
+          <li id="ca-nstab-main" class="selected"><a href="#/" id="tab-article"><span>Статья</span></a></li>
+          <li id="ca-talk"><a href="#/talk" id="tab-talk"><span>Обсуждение</span></a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div id="right-navigation">
+      <nav id="p-views" class="vectorTabs" aria-label="Действия над страницей">
+        <ul id="view-tabs">
+          <li id="ca-view" class="selected"><a href="#/" id="tab-view"><span>Чтение</span></a></li>
+          <li id="ca-viewsource"><a href="#/source" id="tab-source"><span>Просмотр кода</span></a></li>
+          <li id="ca-history"><a href="#/history" id="tab-history"><span>История</span></a></li>
+          <li id="ca-watch" class="icon">
+            <button id="btn-watch" type="button" title="Добавить страницу в список наблюдения" aria-label="В список наблюдения">☆</button>
+          </li>
+        </ul>
+      </nav>
+
+      <div id="p-search" role="search">
+        <form id="searchform" action="#" onsubmit="return false;">
+          <div id="simpleSearch">
+            <input type="search" name="search" placeholder="Искать в OMG SAMSA NOTE" title="Искать в OMG SAMSA NOTE [Alt+Shift+F]" accesskey="f" id="searchInput" autocomplete="off">
+            <button type="submit" id="searchButton" title="Искать страницы, содержащие этот текст" aria-label="Поиск">
+              <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true">
+                <path fill="currentColor" d="M12.2 13.6a7 7 0 1 1 1.4-1.4l5.4 5.4-1.4 1.4zM3 8a5 5 0 1 0 10 0A5 5 0 0 0 3 8z"/>
+              </svg>
+            </button>
+          </div>
+          <div id="results" class="mw-search-suggest" hidden></div>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation: Logo and Sidebar -->
+  <aside id="mw-navigation">
+    <div id="p-logo" role="banner">
+      <a class="mw-wiki-logo" href="#/" title="Перейти на заглавную страницу">
+        <img src="logo.svg" alt="OMG SAMSA NOTE Wiki" width="135" height="155">
+      </a>
+    </div>
+
+    <!-- Mobile header bar -->
+    <div id="mw-header-mobile">
+      <button id="menu-btn" aria-label="Открыть навигацию">☰</button>
+      <a class="mobile-logo" href="#/">
+        <img src="logo.svg" alt="OMG SAMSA NOTE" height="28">
+        <span>OMG SAMSA NOTE Wiki</span>
+      </a>
+      <button id="mobile-search-btn" aria-label="Поиск">
+        <svg width="18" height="18" viewBox="0 0 20 20"><path fill="currentColor" d="M12.2 13.6a7 7 0 1 1 1.4-1.4l5.4 5.4-1.4 1.4zM3 8a5 5 0 1 0 10 0A5 5 0 0 0 3 8z"/></svg>
+      </button>
+    </div>
+    <div id="mobile-search-bar" class="noprint" hidden>
+      <input type="search" id="mobileSearchInput" placeholder="Искать в OMG SAMSA NOTE..." autocomplete="off">
+      <div id="mobileResults" class="mw-search-suggest" hidden></div>
+    </div>
+
+    <!-- Sidebar panels -->
+    <nav id="mw-panel" class="noprint" aria-label="Панель навигации">
+      <div class="portal mobile-actions-portal" id="p-mobile-actions">
+        <h3>Текущая страница</h3>
+        <div class="body">
+          <ul>
+            <li><a href="#/" id="mobile-tab-view">Чтение статьи</a></li>
+            <li><a href="#/talk" id="mobile-tab-talk">Обсуждение</a></li>
+            <li><a href="#/source" id="mobile-tab-source">Просмотр кода</a></li>
+            <li><a href="#/history" id="mobile-tab-history">История правок</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="portal" id="p-navigation">
+        <h3>Навигация</h3>
+        <div class="body">
+          <ul>
+            <li id="n-mainpage"><a href="#/">Заглавная страница</a></li>
+            <li id="n-categories"><a href="#/categories">Рубрикация</a></li>
+            <li id="n-recentchanges"><a href="#/recentchanges">Свежие правки</a></li>
+            <li id="n-randompage"><a href="#/random">Случайная статья</a></li>
+            <li id="n-help"><a href="#/wiki/how-to-edit">Справка</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="portal" id="p-interaction">
+        <h3>Участие</h3>
+        <div class="body">
+          <ul>
+            <li id="n-how-to-edit"><a href="#/wiki/how-to-edit">Как добавить статью</a></li>
+            <li id="n-markdown"><a href="#/wiki/markdown">Разметка Markdown</a></li>
+            <li id="n-bugreport"><a href="#/special/feedback" id="link-bugreport">Сообщить об ошибке</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="portal" id="p-tb">
+        <h3>Инструменты</h3>
+        <div class="body">
+          <ul>
+            <li id="t-whatlinkshere"><a href="#/whatlinkshere" id="tool-whatlinkshere">Ссылки сюда</a></li>
+            <li id="t-relatedchanges"><a href="#/recentchanges">Связанные правки</a></li>
+            <li id="t-specialpages"><a href="#/special">Служебные страницы</a></li>
+            <li id="t-permalink"><a href="#" id="tool-permalink">Постоянная ссылка</a></li>
+            <li id="t-info"><a href="#/info" id="tool-info">Сведения о странице</a></li>
+            <li id="t-print"><a href="#" id="tool-print">Версия для печати</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="portal" id="p-cats">
+        <h3>Категории</h3>
+        <div class="body">
+          <ul id="cats"></ul>
+        </div>
+      </div>
+
+      <div class="portal" id="p-all">
+        <h3>Все статьи</h3>
+        <div class="body">
+          <ul id="all"></ul>
+        </div>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- Main Content Container -->
+  <main id="content" class="mw-body" role="main">
+    <div id="siteNotice" class="noprint" hidden></div>
+    <h1 id="title" class="firstHeading" lang="ru"></h1>
+    <div id="bodyContent" class="mw-body-content">
+      <div id="siteSub" class="noprint">Материал из OMG SAMSA NOTE — свободной энциклопедии</div>
+      <div id="contentSub"></div>
+
+      <!-- Table of Contents -->
+      <div id="toc-wrapper">
+        <div id="toc" class="toc" role="navigation" hidden></div>
+      </div>
+
+      <!-- Article Render Target -->
+      <div id="mw-content-text">
+        <article id="article"></article>
+      </div>
+
+      <!-- Categories box -->
+      <div id="catlinks" class="catlinks noprint" data-mw="interface">
+        <div id="categories"></div>
+      </div>
+    </div>
   </main>
-</div>
 
-<script src="marked.min.js"></script>
-<script src="app.js?v=2"></script>
+  <!-- MediaWiki Footer -->
+  <footer id="footer" class="mw-footer noprint" role="contentinfo">
+    <ul id="footer-info">
+      <li id="footer-info-lastmod">Эта страница в последний раз была отредактирована.</li>
+      <li id="footer-info-copyright">Текст доступен по лицензии <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ru" target="_blank" rel="noopener">Creative Commons Attribution-ShareAlike 4.0</a>; могут действовать дополнительные условия.</li>
+    </ul>
+    <ul id="footer-places">
+      <li><a href="#/special/privacy" id="link-privacy">Политика конфиденциальности</a></li>
+      <li><a href="#/wiki/main">Описание OMG SAMSA NOTE Wiki</a></li>
+      <li><a href="#/special/disclaimer" id="link-disclaimer">Отказ от ответственности</a></li>
+      <li><a href="https://t.me/" target="_blank" rel="noopener">Свяжитесь с нами</a></li>
+      <li><a href="#" id="link-mobile">Мобильный вид</a></li>
+    </ul>
+    <ul id="footer-icons">
+      <li id="footer-poweredbyico">
+        <a href="#/" title="OMG SAMSA NOTE Wiki">
+          <div class="wiki-badge"><span class="badge-top">Powered by</span><span class="badge-bottom">SAMSA ENGINE</span></div>
+        </a>
+      </li>
+      <li id="footer-copyrightico">
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ru" target="_blank" rel="noopener" title="Creative Commons Attribution-ShareAlike 4.0">
+          <div class="wiki-badge cc-badge"><span class="badge-top">CC</span><span class="badge-bottom">BY-SA 4.0</span></div>
+        </a>
+      </li>
+    </ul>
+  </footer>
+
+  <!-- Modal Dialog -->
+  <div id="wiki-modal" class="modal-backdrop noprint" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h3 id="modal-title">Заголовок</h3>
+        <button id="modal-close" class="modal-close-btn" aria-label="Закрыть">×</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Wikipedia Page Preview Hovercard -->
+  <div id="mw-hovercard" class="mwe-popups" hidden>
+    <div class="mwe-popups-container">
+      <div class="mwe-popups-extract">
+        <strong class="mwe-popups-title"></strong>
+        <span class="mwe-popups-category"></span>
+        <p class="mwe-popups-text"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="wiki-toast" class="wiki-toast noprint" hidden></div>
+
+  <script src="marked.min.js"></script>
+  <script src="data.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

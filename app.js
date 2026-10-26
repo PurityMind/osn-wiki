@@ -1,69 +1,169 @@
-/* Мини-вики на чистом JS. Статьи лежат в articles/*.md, список — в articles.json */
+/*
+ * OMG SAMSA NOTE Wiki
+ * Client-side Wikipedia (Vector skin) engine
+ */
 
 const $ = (sel) => document.querySelector(sel);
-const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const $$ = (sel) => [...document.querySelectorAll(sel)];
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[c]));
 
-let ARTICLES = [];          // [{id, title, categories, file}]
-const byId = {};            // id -> статья
-const byTitle = {};         // заголовок (в нижнем регистре) -> статья
-const texts = {};           // id -> текст markdown (кэш)
-let searchReady = null;     // promise: все тексты загружены
+let ARTICLES = window.INITIAL_ARTICLES || [];
+const byId = {};
+const byTitle = {};
+const texts = Object.assign({}, window.INITIAL_TEXTS || {});
+let HISTORY = window.INITIAL_HISTORY || {};
+let backlinks = {};
+let searchReady = null;
+let currentArticleId = "main";
 
-const MAIN_PAGE = "main";   // id главной страницы
+const MAIN_PAGE = "main";
+const WATCHLIST_KEY = "omg_wiki_watchlist";
 
-/* ---------- Загрузка ---------- */
+/* ---------- Инициализация ---------- */
 
-async function init() {
-  const res = await fetch("articles.json", { cache: "no-cache" });
-  ARTICLES = await res.json();
+function indexArticles() {
   ARTICLES.sort((a, b) => a.title.localeCompare(b.title, "ru"));
   for (const a of ARTICLES) {
     byId[a.id] = a;
     byTitle[a.title.toLowerCase()] = a;
-    for (const alias of a.aliases || []) byTitle[alias.toLowerCase()] = a;
+    for (const alias of a.aliases || []) {
+      byTitle[alias.toLowerCase()] = a;
+    }
   }
-  buildSidebar();
-  window.addEventListener("hashchange", route);
-  setupSearch();
-  setupMenu();
-  route();
+}
+
+async function init() {
+  // Мгновенная синхронная инициализация при наличии INITIAL_DATA
+  if (ARTICLES.length > 0) {
+    indexArticles();
+    buildSidebar();
+    setupSearch();
+    setupMenu();
+    setupModals();
+    setupWatchlist();
+    setupHovercards();
+    setupShortcuts();
+    setupTools();
+    route();
+  }
+
+  // Обновление articles.json и history.json
+  try {
+    const res = await fetch("articles.json", { cache: "no-cache" });
+    if (res.ok) {
+      ARTICLES = await res.json();
+      indexArticles();
+      buildSidebar();
+    }
+  } catch (err) {
+    if (!ARTICLES.length) {
+      showFatalError("Не удалось загрузить articles.json", err);
+      return;
+    }
+  }
+
+  try {
+    const hres = await fetch("history.json", { cache: "no-cache" });
+    if (hres.ok) HISTORY = await hres.json();
+  } catch (e) {}
+
+  if (!window._listenersInitialized) {
+    window._listenersInitialized = true;
+    window.addEventListener("hashchange", route);
+    route();
+  }
+
+  // Фоновая загрузка всех текстов для поиска, всплывающих карточек и ссылок сюда
+  searchReady = preloadAllTexts().then(computeBacklinks);
+}
+
+function showFatalError(msg, err) {
+  console.error(msg, err);
+  $("#title").textContent = "Ошибка загрузки вики";
+  $("#article").innerHTML = `
+    <div class="siteNotice">
+      <p><strong>${esc(msg)}</strong></p>
+      <p>Если вы открываете вики локально через проводник, запустите локальный сервер:</p>
+      <pre><code>python3 server.py</code></pre>
+      <p>И откройте адрес <a href="http://localhost:1711">http://localhost:1711</a>.</p>
+      <small style="color:#777;">${esc(String(err))}</small>
+    </div>
+  `;
 }
 
 async function getText(a) {
   if (texts[a.id] === undefined) {
-    const r = await fetch("articles/" + a.file, { cache: "no-cache" });
-    texts[a.id] = r.ok ? await r.text() : "";
+    try {
+      const r = await fetch("articles/" + a.file, { cache: "no-cache" });
+      texts[a.id] = r.ok ? await r.text() : "";
+    } catch {
+      texts[a.id] = "";
+    }
   }
   return texts[a.id];
+}
+
+async function preloadAllTexts() {
+  await Promise.all(ARTICLES.map(getText));
+}
+
+function computeBacklinks() {
+  backlinks = {};
+  for (const a of ARTICLES) {
+    const raw = texts[a.id] || "";
+    const matches = raw.matchAll(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g);
+    for (const match of matches) {
+      const targetStr = match[1].trim();
+      const target = byTitle[targetStr.toLowerCase()] || byId[targetStr];
+      if (target && target.id !== a.id) {
+        backlinks[target.id] = backlinks[target.id] || [];
+        if (!backlinks[target.id].some((x) => x.id === a.id)) {
+          backlinks[target.id].push(a);
+        }
+      }
+    }
+  }
 }
 
 /* ---------- Боковая панель ---------- */
 
 function allCategories() {
   const map = {};
-  for (const a of ARTICLES)
-    for (const c of a.categories || []) (map[c] = map[c] || []).push(a);
+  for (const a of ARTICLES) {
+    for (const c of a.categories || []) {
+      (map[c] = map[c] || []).push(a);
+    }
+  }
   return map;
 }
 
 function buildSidebar() {
   const cats = allCategories();
-  $("#cats").innerHTML = Object.keys(cats)
-    .sort((a, b) => a.localeCompare(b, "ru"))
-    .map((c) => `<li><a href="#/category/${encodeURIComponent(c)}">${esc(c)}</a> <small>(${cats[c].length})</small></li>`)
+  const catKeys = Object.keys(cats).sort((a, b) => a.localeCompare(b, "ru"));
+
+  $("#cats").innerHTML = catKeys
+    .map((c) => `<li><a href="#/category/${encodeURIComponent(c)}">${esc(c)}</a> <small style="color:var(--mw-muted)">(${cats[c].length})</small></li>`)
     .join("");
-  $("#all").innerHTML = ARTICLES.map(
-    (a) => `<li><a data-id="${a.id}" href="#/wiki/${a.id}">${esc(a.title)}</a></li>`
-  ).join("");
+
+  $("#all").innerHTML = ARTICLES
+    .map((a) => `<li><a data-id="${a.id}" href="#/wiki/${a.id}" title="${esc(a.title)}">${esc(a.title)}</a></li>`)
+    .join("");
 }
 
 function markCurrent(id) {
-  document.querySelectorAll("#all a").forEach((el) => el.classList.toggle("current", el.dataset.id === id));
+  document.querySelectorAll("#all a").forEach((el) => {
+    el.classList.toggle("current", el.dataset.id === id);
+  });
 }
 
 function setupMenu() {
-  $("#menu-btn").onclick = () => document.body.classList.toggle("menu-open");
-  $("#sidebar").addEventListener("click", (e) => {
+  const menuBtn = $("#menu-btn");
+  if (menuBtn) {
+    menuBtn.onclick = () => document.body.classList.toggle("menu-open");
+  }
+  $("#mw-panel").addEventListener("click", (e) => {
     if (e.target.tagName === "A") document.body.classList.remove("menu-open");
   });
 }
@@ -71,14 +171,14 @@ function setupMenu() {
 /* ---------- Роутер ---------- */
 
 function route() {
-  routeInner().catch(showError);
-}
-
-function showError(err) {
-  console.error(err);
-  $("#title").textContent = "Ошибка";
-  $("#article").innerHTML =
-    `<p class="notfound">Что-то пошло не так при загрузке страницы.</p><pre>${esc(String(err))}</pre>`;
+  routeInner().catch((err) => {
+    console.error(err);
+    setPage(
+      "Ошибка",
+      `<div class="siteNotice"><p>Что-то пошло не так при загрузке страницы.</p><pre>${esc(String(err))}</pre></div>`,
+      "error"
+    );
+  });
 }
 
 async function routeInner() {
@@ -86,178 +186,973 @@ async function routeInner() {
   const [kind, ...rest] = hash.split("/");
   const arg = rest.join("/");
 
+  // Обновляем вид табов
+  updateTabs(kind, arg);
+
   if (!hash) return showArticle(MAIN_PAGE);
+  if (kind === "wiki") return showArticle(arg);
   if (kind === "random") {
     const a = ARTICLES[Math.floor(Math.random() * ARTICLES.length)];
     return location.replace("#/wiki/" + a.id);
   }
   if (kind === "category") return showCategory(arg);
-  if (kind === "wiki") return showArticle(arg);
+  if (kind === "categories") return showAllCategories();
+  if (kind === "all") return showAllPages();
+  if (kind === "recentchanges") return showRecentChanges();
+  if (kind === "whatlinkshere") return showWhatLinksHere(arg || currentArticleId);
+  if (kind === "source") return showSourceView(arg || currentArticleId);
+  if (kind === "history") return showHistoryView(arg || currentArticleId);
+  if (kind === "talk") return showTalkView(arg || currentArticleId);
+  if (kind === "info") return showInfoView(arg || currentArticleId);
+  if (kind === "special") return showSpecial(arg);
+
   showNotFound(hash);
 }
 
-function setPage(title, html, id) {
-  // Оглавление могло быть вставлено внутрь статьи — вернём его на место, чтобы не потерять при перерисовке
-  $("#content").insertBefore($("#toc"), $("#article"));
+function updateTabs(kind, arg) {
+  const isArticle = kind === "" || kind === "wiki";
+  const isTalk = kind === "talk";
+  const isSource = kind === "source";
+  const isHistory = kind === "history";
+
+  $("#ca-nstab-main").classList.toggle("selected", !isTalk);
+  $("#ca-talk").classList.toggle("selected", isTalk);
+
+  $("#ca-view").classList.toggle("selected", isArticle);
+  $("#ca-viewsource").classList.toggle("selected", isSource);
+  $("#ca-history").classList.toggle("selected", isHistory);
+
+  const targetId = isArticle ? (arg || MAIN_PAGE) : (arg || currentArticleId);
+  $("#tab-article").href = "#/wiki/" + targetId;
+  $("#tab-talk").href = "#/talk/" + targetId;
+  $("#tab-view").href = "#/wiki/" + targetId;
+  $("#tab-source").href = "#/source/" + targetId;
+  $("#tab-history").href = "#/history/" + targetId;
+
+  // Мобильные табы
+  const mview = $("#mobile-tab-view");
+  const mtalk = $("#mobile-tab-talk");
+  const msource = $("#mobile-tab-source");
+  const mhist = $("#mobile-tab-history");
+  if (mview) mview.href = "#/wiki/" + targetId;
+  if (mtalk) mtalk.href = "#/talk/" + targetId;
+  if (msource) msource.href = "#/source/" + targetId;
+  if (mhist) mhist.href = "#/history/" + targetId;
+
+  // Обновляем ссылки на инструменты
+  $("#tool-whatlinkshere").href = "#/whatlinkshere/" + targetId;
+  $("#tool-info").href = "#/info/" + targetId;
+}
+
+function setPage(title, html, id, options = {}) {
+  currentArticleId = id || "main";
   $("#title").textContent = title;
   $("#article").innerHTML = html;
-  $("#toc").hidden = true;
-  $("#toc").innerHTML = "";
+
+  // Оглавление
+  const toc = $("#toc");
+  toc.hidden = true;
+  toc.innerHTML = "";
+
+  // Подзаголовки
+  $("#siteSub").textContent = options.siteSub || "Материал из OMG SAMSA NOTE — свободной энциклопедии";
+  $("#contentSub").innerHTML = options.contentSub || "";
+
+  // Категории
   $("#categories").innerHTML = "";
-  document.title = title + " — Моя вики";
+  const catlinksEl = $("#catlinks");
+  if (catlinksEl) catlinksEl.hidden = true;
+
+  document.title = title + " — OMG SAMSA NOTE Wiki";
   markCurrent(id || "");
+  updateWatchButton(id);
+  updateFooterInfo(id);
+
   window.scrollTo(0, 0);
 }
 
 function showNotFound(what) {
-  setPage("Статья не найдена", `<p class="notfound">Статьи «${esc(what)}» пока нет. Создай файл <code>articles/${esc(what)}.md</code> и добавь его в <code>articles.json</code>.</p>`);
+  setPage(
+    "Статья не найдена",
+    `<div class="siteNotice">
+      <p>В OMG SAMSA NOTE Wiki пока нет статьи с названием <strong>«${esc(what)}»</strong>.</p>
+      <p>Вы можете:</p>
+      <ul>
+        <li>Проверить правильность написания названия.</li>
+        <li>Воспользоваться поиском по всей вики в правом верхнем углу.</li>
+        <li>Создать файл <code>articles/${esc(what)}.md</code> и добавить его в <code>articles.json</code> (см. <a href="#/wiki/how-to-edit">Как добавить статью</a>).</li>
+      </ul>
+    </div>`,
+    what,
+    { contentSub: `<span>(переход по ссылке «${esc(what)}»)</span>` }
+  );
 }
 
 async function showArticle(id) {
-  const a = byId[id];
+  let a = byId[id];
+  let redirectedFrom = null;
+
+  if (!a) {
+    const aliasMatch = byTitle[id.toLowerCase()];
+    if (aliasMatch) {
+      a = aliasMatch;
+      redirectedFrom = id;
+    }
+  }
+
   if (!a) return showNotFound(id);
+
+  currentArticleId = a.id;
   const md = await getText(a);
-  setPage(a.title, render(md), a.id);
-  buildToc();
-  const cats = a.categories || [];
-  $("#categories").innerHTML = cats.length
-    ? "<b>Категории:</b> " + cats.map((c) => `<a href="#/category/${encodeURIComponent(c)}">${esc(c)}</a>`).join(" | ")
+  const contentSub = redirectedFrom
+    ? `<span>(перенаправлено с «${esc(redirectedFrom)}»)</span>`
     : "";
+
+  setPage(a.title, renderMarkdown(md, a.id), a.id, { contentSub });
+  buildToc();
+
+  const cats = a.categories || [];
+  const catlinksEl = $("#catlinks");
+  if (cats.length) {
+    $("#categories").innerHTML =
+      `<strong><a href="#/categories">Категории</a>:</strong> ` +
+      `<ul>${cats.map((c) => `<li><a href="#/category/${encodeURIComponent(c)}">${esc(c)}</a></li>`).join("")}</ul>`;
+    if (catlinksEl) catlinksEl.hidden = false;
+  } else {
+    $("#categories").innerHTML = "";
+    if (catlinksEl) catlinksEl.hidden = true;
+  }
 }
 
 function showCategory(name) {
   const list = allCategories()[name] || [];
   const html = list.length
-    ? `<ul class="cat-list">${list.map((a) => `<li><a href="#/wiki/${a.id}">${esc(a.title)}</a></li>`).join("")}</ul>`
-    : `<p class="notfound">В этой категории пока нет статей.</p>`;
-  setPage("Категория: " + name, html);
+    ? `<p>В этой категории находится ${list.length} ${pluralize(list.length, "статья", "статьи", "статей")}.</p>
+       <ul class="mw-page-list">${list.map((a) => `<li><a href="#/wiki/${a.id}">${esc(a.title)}</a></li>`).join("")}</ul>`
+    : `<p>В этой категории пока нет статей.</p>`;
+
+  setPage("Категория: " + name, html, "category-" + name, {
+    contentSub: "Служебная категория"
+  });
 }
 
-/* ---------- Рендер markdown + [[вики-ссылки]] ---------- */
+function showAllCategories() {
+  const cats = allCategories();
+  const keys = Object.keys(cats).sort((a, b) => a.localeCompare(b, "ru"));
+  const html = `
+    <p>Список всех существующих категорий в OMG SAMSA NOTE Wiki:</p>
+    <ul class="mw-page-list">
+      ${keys.map((k) => `<li><a href="#/category/${encodeURIComponent(k)}">${esc(k)}</a> (${cats[k].length})</li>`).join("")}
+    </ul>
+  `;
+  setPage("Категории", html, "categories", { contentSub: "Служебная страница" });
+}
 
-function render(md) {
-  // [[Статья]] и [[Статья|текст ссылки]] -> ссылки (красная, если статьи ещё нет).
-  // Блоки кода и `inline code` не трогаем, чтобы в них можно было показывать сам синтаксис.
+function showAllPages() {
+  const sorted = [...ARTICLES].sort((a, b) => a.title.localeCompare(b.title, "ru"));
+  const html = `
+    <p>Всего в вики представлено ${sorted.length} ${pluralize(sorted.length, "статья", "статьи", "статей")}:</p>
+    <ul class="mw-page-list">
+      ${sorted.map((a) => `<li><a href="#/wiki/${a.id}">${esc(a.title)}</a></li>`).join("")}
+    </ul>
+  `;
+  setPage("Все страницы", html, "all-pages", { contentSub: "Алфавитный указатель" });
+}
+
+function showRecentChanges() {
+  const historyEntries = [];
+  for (const [aid, commits] of Object.entries(HISTORY)) {
+    const article = byId[aid];
+    if (!article) continue;
+    for (const c of commits) {
+      historyEntries.push({ ...c, article });
+    }
+  }
+
+  historyEntries.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  const rows = historyEntries.slice(0, 30).map((h) => `
+    <tr>
+      <td><code>${esc(h.hash)}</code></td>
+      <td><a href="#/wiki/${h.article.id}"><strong>${esc(h.article.title)}</strong></a></td>
+      <td>${esc(h.author)}</td>
+      <td>${formatDate(h.date)}</td>
+      <td>${esc(h.message)}</td>
+    </tr>
+  `).join("");
+
+  const html = `
+    <p>Ниже представлен список недавних правок в репозитории OMG SAMSA NOTE Wiki:</p>
+    <table class="wikitable history-table">
+      <thead>
+        <tr>
+          <th>Коммит</th>
+          <th>Статья</th>
+          <th>Автор</th>
+          <th>Дата</th>
+          <th>Описание правки</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows || "<tr><td colspan='5'>Нет записей об изменениях</td></tr>"}
+      </tbody>
+    </table>
+  `;
+  setPage("Свежие правки", html, "recentchanges", { contentSub: "Журнал изменений" });
+}
+
+function showWhatLinksHere(id) {
+  const a = byId[id] || { id, title: id };
+  const links = backlinks[id] || [];
+
+  const html = `
+    <p>Следующие страницы ссылаются на <strong>«<a href="#/wiki/${a.id}">${esc(a.title)}</a>»</strong>:</p>
+    ${links.length
+      ? `<ul class="mw-page-list">${links.map((l) => `<li><a href="#/wiki/${l.id}">${esc(l.title)}</a></li>`).join("")}</ul>`
+      : `<p style="color:var(--mw-muted); font-style:italic;">На эту страницу пока нет внешних ссылок из других статей.</p>`
+    }
+    <hr>
+    <p><small><a href="#/wiki/${a.id}">← Вернуться к статье «${esc(a.title)}»</a></small></p>
+  `;
+  setPage("Ссылки сюда: " + a.title, html, "whatlinkshere-" + id, { contentSub: "Служебная страница" });
+}
+
+async function showSourceView(id) {
+  const a = byId[id] || byId[MAIN_PAGE];
+  const raw = await getText(a);
+
+  const html = `
+    <p>Вы просматриваете исходный текст страницы <strong>«<a href="#/wiki/${a.id}">${esc(a.title)}</a>»</strong>:</p>
+    <div style="margin: 12px 0;">
+      <textarea readonly id="raw-source-area">${esc(raw)}</textarea>
+      <div class="modal-actions" style="margin-top: 10px;">
+        <button class="modal-btn modal-btn-primary" onclick="copySource()">Скопировать разметку</button>
+        <a class="modal-btn" href="#/wiki/${a.id}">← Вернуться к чтению</a>
+        <a class="modal-btn" href="#/wiki/how-to-edit">Руководство по редактированию</a>
+      </div>
+    </div>
+  `;
+  setPage("Просмотр кода: " + a.title, html, a.id, { contentSub: "Исходный текст" });
+}
+
+window.copySource = function() {
+  const area = $("#raw-source-area");
+  if (area) {
+    area.select();
+    navigator.clipboard.writeText(area.value);
+    showToast("Исходный код статьи скопирован в буфер обмена");
+  }
+};
+
+function showHistoryView(id) {
+  const a = byId[id] || byId[MAIN_PAGE];
+  const commits = HISTORY[a.id] || [];
+
+  const rows = commits.map((c) => `
+    <tr>
+      <td><code>${esc(c.hash)}</code></td>
+      <td><strong>${esc(c.author)}</strong></td>
+      <td>${formatDate(c.date)}</td>
+      <td>${esc(c.message)}</td>
+    </tr>
+  `).join("");
+
+  const html = `
+    <p>Журнал изменений статьи <strong>«<a href="#/wiki/${a.id}">${esc(a.title)}</a>»</strong> в репозитории:</p>
+    <table class="wikitable history-table">
+      <thead>
+        <tr>
+          <th>Хэш</th>
+          <th>Автор</th>
+          <th>Дата</th>
+          <th>Описание</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows || "<tr><td colspan='4'>Записи в истории отсутствуют</td></tr>"}
+      </tbody>
+    </table>
+    <div class="modal-actions" style="margin-top: 16px;">
+      <a class="modal-btn modal-btn-primary" href="#/wiki/${a.id}">← Вернуться к статье</a>
+      <a class="modal-btn" href="#/source/${a.id}">Просмотр исходного текста</a>
+    </div>
+  `;
+  setPage("История изменений: " + a.title, html, a.id, { contentSub: "Журнал ревизий" });
+}
+
+function showTalkView(id) {
+  const a = byId[id] || byId[MAIN_PAGE];
+  const html = `
+    <div class="siteNotice">
+      <p><strong>Страница обсуждения статьи «${esc(a.title)}»</strong></p>
+      <p>Это пространство предназначено для координации правок и обсуждения фактов между участниками чата <em>OMG SAMSA NOTE</em>.</p>
+      <p>Обсуждение также ведётся непосредственно в основном Telegram-чате.</p>
+    </div>
+    <div style="margin: 20px 0;">
+      <h3>Как оставить предложение или сообщить об ошибке:</h3>
+      <ol>
+        <li>Напишите в Telegram-чат канала OMG SAMSA NOTE.</li>
+        <li>Или откройте Pull Request в GitHub репозитории вики.</li>
+      </ol>
+      <div class="modal-actions">
+        <a class="modal-btn modal-btn-primary" href="#/wiki/${a.id}">← Вернуться к статье</a>
+        <a class="modal-btn" href="#/wiki/how-to-edit">Как добавить статью</a>
+      </div>
+    </div>
+  `;
+  setPage("Обсуждение: " + a.title, html, a.id, { contentSub: "Страница обсуждения" });
+}
+
+function showInfoView(id) {
+  const a = byId[id] || byId[MAIN_PAGE];
+  const text = texts[a.id] || "";
+  const chars = text.length;
+  const words = (text.match(/\S+/g) || []).length;
+  const linksCount = (text.match(/\[\[/g) || []).length;
+  const blinks = backlinks[a.id] || [];
+  const commits = HISTORY[a.id] || [];
+  const lastCommit = commits[0] || null;
+
+  const html = `
+    <p>Сведения о странице <strong>«<a href="#/wiki/${a.id}">${esc(a.title)}</a>»</strong>:</p>
+    <table class="wikitable" style="width: 100%; max-width: 600px;">
+      <tr><th>Идентификатор (ID)</th><td><code>${esc(a.id)}</code></td></tr>
+      <tr><th>Имя файла</th><td><code>articles/${esc(a.file)}</code></td></tr>
+      <tr><th>Категории</th><td>${(a.categories || []).join(", ") || "—"}</td></tr>
+      <tr><th>Длина страницы</th><td>${chars} символов (~${words} слов)</td></tr>
+      <tr><th>Исходящих вики-ссылок</th><td>${linksCount}</td></tr>
+      <tr><th>Входящих ссылок</th><td>${blinks.length} (<a href="#/whatlinkshere/${a.id}">показать</a>)</td></tr>
+      <tr><th>Последний автор</th><td>${lastCommit ? esc(lastCommit.author) : "—"}</td></tr>
+      <tr><th>Последнее изменение</th><td>${lastCommit ? formatDate(lastCommit.date) : "—"}</td></tr>
+    </table>
+    <div class="modal-actions" style="margin-top: 16px;">
+      <a class="modal-btn modal-btn-primary" href="#/wiki/${a.id}">← Вернуться к статье</a>
+      <a class="modal-btn" href="#/history/${a.id}">История изменений</a>
+    </div>
+  `;
+  setPage("Сведения о странице: " + a.title, html, a.id, { contentSub: "Информация" });
+}
+
+function showSpecial(page) {
+  if (page === "login") {
+    openModal("Вход в систему", `
+      <p>OMG SAMSA NOTE Wiki работает в режиме открытого чтения.</p>
+      <p>Для добавления новых статей или правок контента изменения вносятся через Git-репозиторий контрибуторами канала.</p>
+      <p>См. подробное руководство: <a href="#/wiki/how-to-edit" onclick="closeModal()">Как добавить статью</a>.</p>
+    `);
+    return;
+  }
+  if (page === "privacy") {
+    setPage("Политика конфиденциальности", `
+      <p>OMG SAMSA NOTE Wiki уважает конфиденциальность участников.</p>
+      <p>Сайт работает полностью на стороне клиента, не использует сторонних трекеров и сохраняет список наблюдения только в локальном хранилище вашего браузера (localStorage).</p>
+    `, "privacy", { contentSub: "Служебная информация" });
+    return;
+  }
+  if (page === "disclaimer") {
+    setPage("Отказ от ответственности", `
+      <p>OMG SAMSA NOTE Wiki является юмористической энциклопедией локального Telegram-сообщества.</p>
+      <p>Все персонажи и мемы являются отражением локального фольклора чата. Материалы не преследуют цели кого-либо оскорбить.</p>
+    `, "disclaimer", { contentSub: "Отказ от ответственности" });
+    return;
+  }
+  if (page === "feedback") {
+    openModal("Сообщить об ошибке", `
+      <p>Если вы нашли фактическую неточность, опечатку или баг в оформлении вики:</p>
+      <ul>
+        <li>Напишите в Telegram владельцу канала (<strong>Xiner</strong> / @puritymind0).</li>
+        <li>Или создайте Issue / PR в репозитории проекта.</li>
+      </ul>
+    `);
+    return;
+  }
+
+  // Hub всех служебных страниц
+  const html = `
+    <p>Список служебных страниц OMG SAMSA NOTE Wiki:</p>
+    <ul class="mw-page-list">
+      <li><a href="#/all">Все страницы</a> — полный алфавитный указатель</li>
+      <li><a href="#/categories">Категории</a> — рубрикация всех статей</li>
+      <li><a href="#/recentchanges">Свежие правки</a> — журнал коммитов репозитория</li>
+      <li><a href="#/random">Случайная статья</a> — случайный переход</li>
+      <li><a href="#/special/privacy">Политика конфиденциальности</a></li>
+      <li><a href="#/special/disclaimer">Отказ от ответственности</a></li>
+    </ul>
+  `;
+  setPage("Служебные страницы", html, "special", { contentSub: "Навигация" });
+}
+
+/* ---------- Рендер Markdown & Вики-ссылок ---------- */
+
+function renderMarkdown(md, articleId) {
+  // Обработка [[вики-ссылок]]
   const parts = md.split(/(```[\s\S]*?```|`[^`\n]*`)/g);
   md = parts
     .map((part, i) => {
-      if (i % 2 === 1) return part; // код
+      if (i % 2 === 1) return part; // код не трогаем
       return part.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, target, label) => {
         const t = target.trim();
         const a = byTitle[t.toLowerCase()] || byId[t];
         const text = (label || t).trim();
         return a
-          ? `<a href="#/wiki/${a.id}">${esc(text)}</a>`
-          : `<a class="missing" href="#/wiki/${encodeURIComponent(t)}" title="Статьи пока нет">${esc(text)}</a>`;
+          ? `<a href="#/wiki/${a.id}" data-page="${a.id}" class="mw-wiki-link" title="${esc(a.title)}">${esc(text)}</a>`
+          : `<a class="new" href="#/wiki/${encodeURIComponent(t)}" title="${esc(t)} (страница не существует)">${esc(text)}</a>`;
       });
     })
     .join("");
-  return marked.parse(md, { gfm: true, breaks: false });
+
+  // Рендер через Marked
+  let html = marked.parse(md, { gfm: true, breaks: false });
+
+  // Пост-обработка HTML через временный контейнер
+  const div = document.createElement("div");
+  div.innerHTML = html;
+
+  // 1. Превращаем 2-колоночные таблицы карточек в полноценные Wikipedia Infoboxes
+  const tables = div.querySelectorAll("table");
+  tables.forEach((table, index) => {
+    const rows = [...table.querySelectorAll("tr")];
+    const firstRowThs = [...table.querySelectorAll("thead th")];
+    const isTwoCol = rows.every((r) => r.children.length === 2);
+
+    const textContent = table.textContent.toLowerCase();
+    const hasInfoboxKey = textContent.includes("имя участника") ||
+                          textContent.includes("справка о меме") ||
+                          textContent.includes("период активности");
+
+    if (isTwoCol && hasInfoboxKey) {
+      // Это инфобокс
+      table.classList.add("infobox");
+
+      // Настраиваем заголовок
+      const thead = table.querySelector("thead");
+      if (thead) {
+        const thRow = thead.querySelector("tr");
+        if (thRow) {
+          const cells = [...thRow.children];
+          const titleText = cells.map((c) => c.textContent.trim()).filter(Boolean).join(" — ") || $("#title").textContent;
+          thRow.innerHTML = `<th colspan="2" class="infobox-header">${esc(titleText)}</th>`;
+        }
+      }
+
+      // Настраиваем метки и значения (превращаем первый столбец в th.infobox-label по стандарту MediaWiki)
+      table.querySelectorAll("tbody tr").forEach((tr) => {
+        const first = tr.children[0];
+        const second = tr.children[1];
+        if (first && second) {
+          const th = document.createElement("th");
+          th.scope = "row";
+          th.className = "infobox-label";
+          th.innerHTML = first.innerHTML;
+          tr.replaceChild(th, first);
+
+          second.classList.add("infobox-data");
+        }
+      });
+
+      // Перемещаем инфобокс в самое начало статьи, чтобы он начинался на одном уровне с текстом
+      div.prepend(table);
+    } else {
+      table.classList.add("wikitable");
+    }
+  });
+
+  // 2. Секции h2, h3: проставляем ID и добавляем [править | править код]
+  let hIndex = 0;
+  div.querySelectorAll("h2, h3").forEach((h) => {
+    h.id = "h" + hIndex++;
+    const editSpan = document.createElement("span");
+    editSpan.className = "mw-editsection noprint";
+    editSpan.innerHTML = `
+      <span class="mw-editsection-bracket">[</span><a href="#/source/${articleId}" title="Править эту секцию">править</a><span class="mw-editsection-divider"> | </span><a href="#/source/${articleId}" title="Править код этой секции">править код</a><span class="mw-editsection-bracket">]</span>
+    `;
+    h.appendChild(editSpan);
+  });
+
+  // 3. Внешние ссылки: иконка и target="_blank"
+  div.querySelectorAll("a").forEach((link) => {
+    const href = link.getAttribute("href") || "";
+    if (href.startsWith("http://") || href.startsWith("https://")) {
+      link.classList.add("external");
+      link.setAttribute("target", "_blank");
+      link.setAttribute("rel", "noopener noreferrer");
+    }
+  });
+
+  // 4. Сноски / Примечания
+  div.querySelectorAll("ol li").forEach((li) => {
+    if (li.textContent.trim().startsWith("^")) {
+      li.parentElement.classList.add("references");
+      li.innerHTML = `<span class="mw-cite-backlink"><a href="#" onclick="event.preventDefault(); window.scrollTo({top:0, behavior:'smooth'});">^</a></span> ` +
+        li.innerHTML.replace(/^\s*\^\s*/, "");
+    }
+  });
+
+  return div.innerHTML;
 }
+
+/* ---------- Оглавление (TOC) ---------- */
 
 function buildToc() {
   const heads = [...document.querySelectorAll("#article h2, #article h3")];
-  if (heads.length < 3) return;
-  let n2 = 0, n3 = 0, html = "<strong>Содержание</strong><ol>", open3 = false;
+  const toc = $("#toc");
+
+  if (heads.length < 3) {
+    toc.hidden = true;
+    toc.innerHTML = "";
+    return;
+  }
+
+  let n2 = 0, n3 = 0;
+  let html = `
+    <div class="toctitle" lang="ru" dir="ltr">
+      <strong>Содержание</strong>
+      <span class="toctogglespan">
+        [<a class="toctogglelink" id="toc-toggle">скрыть</a>]
+      </span>
+    </div>
+    <ul id="toc-list">
+  `;
+
+  let inSub = false;
+
   heads.forEach((h, i) => {
-    h.id = "h" + i;
+    // Текст без значка [править]
+    const titleText = h.childNodes[0] ? h.childNodes[0].textContent.trim() : h.textContent.trim();
     if (h.tagName === "H2") {
-      if (open3) { html += "</ol></li>"; open3 = false; } else if (n2) html += "</li>";
-      n2++; n3 = 0;
-      html += `<li><a href="#" data-h="h${i}">${n2}. ${esc(h.textContent)}</a>`;
+      if (inSub) { html += "</ul></li>"; inSub = false; }
+      else if (n2 > 0) { html += "</li>"; }
+      n2++;
+      n3 = 0;
+      html += `<li class="toclevel-1"><a href="#" data-h="h${i}"><span class="tocnumber">${n2}</span> <span class="toctext">${esc(titleText)}</span></a>`;
     } else {
-      if (!open3) { html += "<ol>"; open3 = true; }
+      if (!inSub) { html += "<ul>"; inSub = true; }
       n3++;
-      html += `<li><a href="#" data-h="h${i}">${n2}.${n3} ${esc(h.textContent)}</a></li>`;
+      html += `<li class="toclevel-2"><a href="#" data-h="h${i}"><span class="tocnumber">${n2}.${n3}</span> <span class="toctext">${esc(titleText)}</span></a></li>`;
     }
   });
-  if (open3) html += "</ol>";
-  html += "</li></ol>";
-  const toc = $("#toc");
+
+  if (inSub) html += "</ul>";
+  if (n2 > 0) html += "</li>";
+  html += "</ul>";
+
   toc.innerHTML = html;
   toc.hidden = false;
-  // Хэш в адресе занят роутером, поэтому скроллим вручную
+
+  // Плавный скролл по клику
   toc.onclick = (e) => {
-    const id = e.target.dataset && e.target.dataset.h;
-    if (!id) return;
-    e.preventDefault();
-    document.getElementById(id).scrollIntoView({ behavior: "smooth", block: "start" });
+    const a = e.target.closest("a[data-h]");
+    if (a) {
+      e.preventDefault();
+      const targetEl = document.getElementById(a.dataset.h);
+      if (targetEl) targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   };
-  // Вставляем оглавление после первого абзаца, как в Википедии
-  const first = $("#article p");
-  if (first) first.after(toc);
+
+  // Кнопка [скрыть] / [показать]
+  const toggleBtn = $("#toc-toggle");
+  if (toggleBtn) {
+    toggleBtn.onclick = (e) => {
+      e.preventDefault();
+      const list = $("#toc-list");
+      const isHidden = list.style.display === "none";
+      list.style.display = isHidden ? "block" : "none";
+      toggleBtn.textContent = isHidden ? "скрыть" : "показать";
+    };
+  }
+
+  // Вставляем оглавление после первого абзаца, если он есть
+  const firstP = $("#article p");
+  if (firstP) {
+    firstP.after(toc);
+  }
 }
 
 /* ---------- Поиск ---------- */
 
 function setupSearch() {
-  const input = $("#search");
+  const input = $("#searchInput");
   const box = $("#results");
-  let active = -1;
+  let activeIndex = -1;
 
-  const hide = () => { box.hidden = true; active = -1; };
+  const hide = () => {
+    box.hidden = true;
+    activeIndex = -1;
+  };
 
   input.addEventListener("input", async () => {
     const q = input.value.trim();
     if (!q) return hide();
-    if (!searchReady) searchReady = Promise.all(ARTICLES.map(getText));
+
+    if (!searchReady) searchReady = preloadAllTexts().then(computeBacklinks);
     await searchReady;
-    if (input.value.trim() !== q) return; // пока грузилось, запрос изменился
-    const hits = search(q);
-    box.innerHTML = hits.length
-      ? hits.map((h) => `<a href="#/wiki/${h.a.id}"><b>${esc(h.a.title)}</b><small>${h.snippet}</small></a>`).join("")
-      : `<div class="none">Ничего не найдено</div>`;
+
+    if (input.value.trim() !== q) return;
+
+    const hits = performSearch(q);
+    if (!hits.length) {
+      box.innerHTML = `<div class="mw-search-none">Ничего не найдено</div>`;
+    } else {
+      box.innerHTML = hits.map((h, i) => `
+        <a class="mw-search-item" data-index="${i}" href="#/wiki/${h.a.id}">
+          <span class="mw-search-title">${esc(h.a.title)}</span>
+          <span class="mw-search-snippet">${h.snippet}</span>
+        </a>
+      `).join("") + `
+        <div class="mw-search-footer" onclick="openSearchAll('${esc(q)}')">
+          содержащие... <strong>${esc(q)}</strong>
+        </div>
+      `;
+    }
     box.hidden = false;
-    active = -1;
+    activeIndex = -1;
   });
 
   input.addEventListener("keydown", (e) => {
-    const items = [...box.querySelectorAll("a")];
-    if (e.key === "Escape") { hide(); input.blur(); }
-    else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    const items = [...box.querySelectorAll(".mw-search-item")];
+    if (e.key === "Escape") {
+      hide();
+      input.blur();
+    } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       if (!items.length) return;
       e.preventDefault();
-      active = (active + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
-      items.forEach((el, i) => el.classList.toggle("active", i === active));
-    } else if (e.key === "Enter" && items.length) {
-      (items[active] || items[0]).click();
+      activeIndex = (activeIndex + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+      items.forEach((el, i) => el.classList.toggle("active", i === activeIndex));
+    } else if (e.key === "Enter") {
+      if (items.length && activeIndex >= 0) {
+        items[activeIndex].click();
+      } else if (items.length) {
+        items[0].click();
+      } else if (input.value.trim()) {
+        openSearchAll(input.value.trim());
+      }
     }
   });
 
-  box.addEventListener("click", () => { hide(); input.value = ""; });
-  document.addEventListener("click", (e) => { if (!e.target.closest("#search-box")) hide(); });
+  box.addEventListener("click", (e) => {
+    if (e.target.closest(".mw-search-item")) {
+      hide();
+      input.value = "";
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#p-search")) hide();
+  });
+
+  // Мобильная кнопка поиска
+  const mobileSearchBtn = $("#mobile-search-btn");
+  const mobileBar = $("#mobile-search-bar");
+  const mobileInput = $("#mobileSearchInput");
+  const mobileBox = $("#mobileResults");
+
+  if (mobileSearchBtn && mobileBar) {
+    mobileSearchBtn.onclick = () => {
+      const isHidden = mobileBar.hidden;
+      mobileBar.hidden = !isHidden;
+      if (!mobileBar.hidden && mobileInput) {
+        mobileInput.focus();
+      }
+    };
+  }
+
+  if (mobileInput && mobileBox) {
+    mobileInput.addEventListener("input", async () => {
+      const q = mobileInput.value.trim();
+      if (!q) {
+        mobileBox.hidden = true;
+        return;
+      }
+      if (!searchReady) searchReady = preloadAllTexts().then(computeBacklinks);
+      await searchReady;
+      if (mobileInput.value.trim() !== q) return;
+
+      const hits = performSearch(q);
+      if (!hits.length) {
+        mobileBox.innerHTML = `<div class="mw-search-none">Ничего не найдено</div>`;
+      } else {
+        mobileBox.innerHTML = hits.map((h, i) => `
+          <a class="mw-search-item" href="#/wiki/${h.a.id}">
+            <span class="mw-search-title">${esc(h.a.title)}</span>
+            <span class="mw-search-snippet">${h.snippet}</span>
+          </a>
+        `).join("") + `
+          <div class="mw-search-footer" onclick="openSearchAll('${esc(q)}')">
+            содержащие... <strong>${esc(q)}</strong>
+          </div>
+        `;
+      }
+      mobileBox.hidden = false;
+    });
+
+    mobileBox.addEventListener("click", () => {
+      mobileBox.hidden = true;
+      if (mobileBar) mobileBar.hidden = true;
+    });
+  }
 }
 
-function search(q) {
+window.openSearchAll = function(query) {
+  const hits = performSearch(query);
+  const html = `
+    <p>Результаты поиска по запросу «<strong>${esc(query)}</strong>»:</p>
+    ${hits.length ? `
+      <ul class="mw-page-list">
+        ${hits.map((h) => `
+          <li>
+            <a href="#/wiki/${h.a.id}"><strong>${esc(h.a.title)}</strong></a>
+            <div style="font-size:12px; color:var(--mw-muted); margin-top:2px;">${h.snippet}</div>
+          </li>
+        `).join("")}
+      </ul>
+    ` : `<p class="notfound">Совпадений не найдено.</p>`}
+  `;
+  setPage("Поиск: " + query, html, "search", { contentSub: "Результаты поиска" });
+  $("#results").hidden = true;
+};
+
+function performSearch(q) {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const out = [];
+
   for (const a of ARTICLES) {
     const title = a.title.toLowerCase();
     const body = (texts[a.id] || "").toLowerCase();
     let score = 0;
     let ok = true;
+
     for (const w of words) {
       const inTitle = title.includes(w);
       const inBody = body.includes(w);
       if (!inTitle && !inBody) { ok = false; break; }
-      if (inTitle) score += title === w ? 100 : title.startsWith(w) ? 20 : 10;
+      if (inTitle) score += title === w ? 100 : title.startsWith(w) ? 30 : 15;
       if (inBody) score += Math.min(body.split(w).length - 1, 5);
     }
-    if (ok) out.push({ a, score, snippet: snippetFor(texts[a.id] || "", words[0]) });
+
+    if (ok) {
+      out.push({
+        a,
+        score,
+        snippet: snippetFor(texts[a.id] || "", words[0])
+      });
+    }
   }
+
   return out.sort((x, y) => y.score - x.score).slice(0, 8);
 }
 
 function snippetFor(text, word) {
   const plain = text.replace(/[#*_`>\[\]|]/g, "").replace(/\s+/g, " ");
   const i = plain.toLowerCase().indexOf(word);
-  if (i < 0) return esc(plain.slice(0, 80)) + "…";
-  const from = Math.max(0, i - 30);
-  const part = plain.slice(from, i + 70);
+  if (i < 0) return esc(plain.slice(0, 90)) + "…";
+  const from = Math.max(0, i - 25);
+  const part = plain.slice(from, i + 85);
   return (from ? "…" : "") + esc(part) + "…";
 }
 
-init().catch((err) => {
-  $("#article").innerHTML =
-    `<p class="notfound">Не удалось загрузить articles.json. Если открываешь файл с диска, запусти локальный сервер: <code>python3 -m http.server</code></p><pre>${esc(String(err))}</pre>`;
-});
+/* ---------- Всплывающие подсказки (Wikipedia Page Previews) ---------- */
+
+function setupHovercards() {
+  const card = $("#mw-hovercard");
+  let timer = null;
+
+  document.addEventListener("mouseover", (e) => {
+    const link = e.target.closest("a.mw-wiki-link");
+    if (!link) return;
+
+    const pageId = link.dataset.page;
+    const a = byId[pageId];
+    if (!a) return;
+
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      const raw = await getText(a);
+      const plain = raw.replace(/[#*_`>\[\]|]/g, "").replace(/\s+/g, " ").trim();
+      const firstSentence = plain.split(/(?<=[.!?])\s+/)[0] || plain.slice(0, 140);
+
+      card.querySelector(".mwe-popups-title").textContent = a.title;
+      card.querySelector(".mwe-popups-category").textContent = (a.categories || []).join(", ");
+      card.querySelector(".mwe-popups-text").textContent = firstSentence + "…";
+
+      const rect = link.getBoundingClientRect();
+      const top = window.scrollY + rect.bottom + 6;
+      const left = Math.max(10, Math.min(window.innerWidth - 320, window.scrollX + rect.left));
+
+      card.style.top = top + "px";
+      card.style.left = left + "px";
+      card.hidden = false;
+    }, 250);
+  });
+
+  document.addEventListener("mouseout", (e) => {
+    if (e.target.closest("a.mw-wiki-link")) {
+      clearTimeout(timer);
+      card.hidden = true;
+    }
+  });
+}
+
+/* ---------- Список наблюдения (Watchlist) ---------- */
+
+function getWatchlist() {
+  try {
+    return JSON.parse(localStorage.getItem(WATCHLIST_KEY)) || [];
+  } catch {
+    return [];
+  }
+}
+
+function setWatchlist(list) {
+  try {
+    localStorage.setItem(WATCHLIST_KEY, JSON.stringify(list));
+  } catch {}
+}
+
+function setupWatchlist() {
+  const watchBtn = $("#btn-watch");
+  if (!watchBtn) return;
+
+  watchBtn.onclick = () => {
+    const list = getWatchlist();
+    const idx = list.indexOf(currentArticleId);
+    if (idx >= 0) {
+      list.splice(idx, 1);
+      setWatchlist(list);
+      showToast(`Статья «${byId[currentArticleId]?.title || currentArticleId}» удалена из списка наблюдения`);
+    } else {
+      list.push(currentArticleId);
+      setWatchlist(list);
+      showToast(`Статья «${byId[currentArticleId]?.title || currentArticleId}» добавлена в список наблюдения`);
+    }
+    updateWatchButton(currentArticleId);
+  };
+}
+
+function updateWatchButton(id) {
+  const watchItem = $("#ca-watch");
+  if (!watchItem) return;
+  const isWatched = getWatchlist().includes(id);
+  watchItem.classList.toggle("watched", isWatched);
+  watchItem.querySelector("button").textContent = isWatched ? "★" : "☆";
+}
+
+/* ---------- Инструменты панели ---------- */
+
+function setupTools() {
+  // Постоянная ссылка
+  $("#tool-permalink").onclick = (e) => {
+    e.preventDefault();
+    const url = location.href;
+    navigator.clipboard.writeText(url);
+    showToast("Постоянная ссылка скопирована в буфер обмена");
+  };
+
+  // Печать
+  $("#tool-print").onclick = (e) => {
+    e.preventDefault();
+    window.print();
+  };
+
+  // Вход
+  $("#link-login").onclick = (e) => {
+    e.preventDefault();
+    showSpecial("login");
+  };
+
+  // Сообщить об ошибке
+  $("#link-bugreport").onclick = (e) => {
+    e.preventDefault();
+    showSpecial("feedback");
+  };
+
+  // Мобильный вид
+  $("#link-mobile").onclick = (e) => {
+    e.preventDefault();
+    document.body.classList.toggle("menu-open");
+  };
+}
+
+/* ---------- Модальные окна ---------- */
+
+function setupModals() {
+  const modal = $("#wiki-modal");
+  const closeBtn = $("#modal-close");
+
+  const hide = () => { modal.hidden = true; };
+
+  closeBtn.onclick = hide;
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) hide();
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !modal.hidden) hide();
+  });
+}
+
+function openModal(title, html) {
+  $("#modal-title").textContent = title;
+  $("#modal-body").innerHTML = html;
+  $("#wiki-modal").hidden = false;
+}
+
+function closeModal() {
+  $("#wiki-modal").hidden = true;
+}
+
+/* ---------- Горячие клавиши ---------- */
+
+function setupShortcuts() {
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+      e.preventDefault();
+      $("#searchInput").focus();
+    }
+  });
+}
+
+/* ---------- Вспомогательные функции ---------- */
+
+function showToast(msg) {
+  const toast = $("#wiki-toast");
+  toast.textContent = msg;
+  toast.hidden = false;
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => { toast.hidden = true; }, 3000);
+}
+
+function updateFooterInfo(id) {
+  const commits = HISTORY[id] || [];
+  const last = commits[0];
+  const lastmodEl = $("#footer-info-lastmod");
+  if (lastmodEl) {
+    if (last) {
+      lastmodEl.innerHTML = `Эта страница в последний раз была отредактирована <strong>${formatDate(last.date)}</strong> участником <strong>${esc(last.author)}</strong>.`;
+    } else {
+      lastmodEl.textContent = "Эта страница поддерживается сообществом OMG SAMSA NOTE.";
+    }
+  }
+}
+
+function formatDate(isoStr) {
+  if (!isoStr) return "";
+  try {
+    const d = new Date(isoStr);
+    return d.toLocaleDateString("ru-RU", {
+      year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit"
+    });
+  } catch {
+    return isoStr;
+  }
+}
+
+function pluralize(n, one, two, five) {
+  n = Math.abs(n) % 100;
+  const n1 = n % 10;
+  if (n > 10 && n < 20) return five;
+  if (n1 > 1 && n1 < 5) return two;
+  if (n1 === 1) return one;
+  return five;
+}
+
+init();
