@@ -119,7 +119,7 @@ window.INITIAL_HISTORY = {
   ],
   "zavtra": [
     {
-      "hash": "0bff282",
+      "hash": "16aa12d",
       "author": "zord",
       "date": "2026-10-27 02:09:36 +0300",
       "message": "Улучшение интерфейса: стиль MediaWiki Vector, исправление таблиц и карточек"
@@ -151,7 +151,7 @@ window.INITIAL_HISTORY = {
   ],
   "intel_and_not_celeron": [
     {
-      "hash": "0bff282",
+      "hash": "16aa12d",
       "author": "zord",
       "date": "2026-10-27 02:09:36 +0300",
       "message": "Улучшение интерфейса: стиль MediaWiki Vector, исправление таблиц и карточек"
@@ -171,7 +171,7 @@ window.INITIAL_HISTORY = {
   ],
   "xiner": [
     {
-      "hash": "0bff282",
+      "hash": "16aa12d",
       "author": "zord",
       "date": "2026-10-27 02:09:36 +0300",
       "message": "Улучшение интерфейса: стиль MediaWiki Vector, исправление таблиц и карточек"
@@ -215,7 +215,7 @@ window.INITIAL_HISTORY = {
   ],
   "wiros": [
     {
-      "hash": "0bff282",
+      "hash": "16aa12d",
       "author": "zord",
       "date": "2026-10-27 02:09:36 +0300",
       "message": "Улучшение интерфейса: стиль MediaWiki Vector, исправление таблиц и карточек"
@@ -253,7 +253,7 @@ window.INITIAL_HISTORY = {
   ],
   "ruzlan": [
     {
-      "hash": "0bff282",
+      "hash": "16aa12d",
       "author": "zord",
       "date": "2026-10-27 02:09:36 +0300",
       "message": "Улучшение интерфейса: стиль MediaWiki Vector, исправление таблиц и карточек"
@@ -279,7 +279,7 @@ window.INITIAL_HISTORY = {
   ],
   "damir": [
     {
-      "hash": "0bff282",
+      "hash": "16aa12d",
       "author": "zord",
       "date": "2026-10-27 02:09:36 +0300",
       "message": "Улучшение интерфейса: стиль MediaWiki Vector, исправление таблиц и карточек"
@@ -293,7 +293,7 @@ window.INITIAL_HISTORY = {
   ],
   "peredacha": [
     {
-      "hash": "0bff282",
+      "hash": "16aa12d",
       "author": "zord",
       "date": "2026-10-27 02:09:36 +0300",
       "message": "Улучшение интерфейса: стиль MediaWiki Vector, исправление таблиц и карточек"

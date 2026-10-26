@@ -69,6 +69,9 @@ async function init() {
     if (hres.ok) HISTORY = await hres.json();
   } catch (e) {}
 
+  // В фоне подтягиваем свежие коммиты напрямую из открытого API Codeberg
+  syncOnlineHistory();
+
   if (!window._listenersInitialized) {
     window._listenersInitialized = true;
     window.addEventListener("hashchange", route);
@@ -360,6 +363,7 @@ function showAllPages() {
 }
 
 function showRecentChanges() {
+  syncOnlineHistory();
   const historyEntries = [];
   for (const [aid, commits] of Object.entries(HISTORY)) {
     const article = byId[aid];
@@ -399,6 +403,52 @@ function showRecentChanges() {
     </table>
   `;
   setPage("Свежие правки", html, "recentchanges", { contentSub: "Журнал изменений" });
+}
+
+let _isSyncing = false;
+async function syncOnlineHistory() {
+  if (_isSyncing) return;
+  _isSyncing = true;
+  try {
+    const res = await fetch("https://codeberg.org/api/v1/repos/zord/omg-samsa-note-wiki/commits?limit=30");
+    if (!res.ok) return;
+    const list = await res.json();
+    if (!Array.isArray(list) || !list.length) return;
+
+    let updated = false;
+    for (const item of list) {
+      const hash = (item.sha || "").substring(0, 7);
+      const author = item.commit?.author?.name || item.author?.login || "Участник";
+      const date = item.commit?.author?.date || item.created;
+      const message = (item.commit?.message || "").trim();
+      const files = (item.files || []).map((f) => f.filename);
+
+      for (const a of ARTICLES) {
+        const afile = "articles/" + a.file;
+        if (files.includes(afile) || files.includes("articles.json")) {
+          HISTORY[a.id] = HISTORY[a.id] || [];
+          if (!HISTORY[a.id].some((c) => c.hash === hash)) {
+            HISTORY[a.id].push({ hash, author, date, message });
+            HISTORY[a.id].sort((x, y) => new Date(y.date) - new Date(x.date));
+            updated = true;
+          }
+        }
+      }
+    }
+
+    if (updated) {
+      const hash = location.hash;
+      if (hash.includes("recentchanges") || hash.includes("history")) {
+        // Мягко обновляем отображение, если пользователь на странице истории
+        if (hash.includes("recentchanges")) showRecentChanges();
+        else if (hash.includes("history")) showHistoryView(currentArticleId);
+      }
+    }
+  } catch (e) {
+    // В оффлайне или при блокировке сети остаемся на локальном кэше
+  } finally {
+    _isSyncing = false;
+  }
 }
 
 function showWhatLinksHere(id) {
