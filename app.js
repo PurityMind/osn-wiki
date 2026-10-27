@@ -270,6 +270,10 @@ function setPage(title, html, id, options = {}) {
   const catlinksEl = $("#catlinks");
   if (catlinksEl) catlinksEl.hidden = true;
 
+  // Скрываем всплывающие карточки предварительного просмотра при переходе
+  const hovercard = $("#mw-hovercard");
+  if (hovercard) hovercard.hidden = true;
+
   document.title = title + " — OMG SAMSA NOTE Wiki";
   markCurrent(id || "");
   updateWatchButton(id);
@@ -1020,25 +1024,54 @@ function snippetFor(text, word) {
 
 function setupHovercards() {
   const card = $("#mw-hovercard");
+  if (!card) return;
   let timer = null;
+  let currentTargetLink = null;
+
+  const hideCard = () => {
+    clearTimeout(timer);
+    timer = null;
+    currentTargetLink = null;
+    card.hidden = true;
+  };
 
   document.addEventListener("mouseover", (e) => {
     const link = e.target.closest("a.mw-wiki-link");
-    if (!link) return;
+    if (!link) {
+      if (!e.target.closest("#mw-hovercard")) {
+        hideCard();
+      }
+      return;
+    }
 
     const pageId = link.dataset.page;
     const a = byId[pageId];
     if (!a) return;
 
     clearTimeout(timer);
+    currentTargetLink = link;
+    const initialHash = location.hash;
+
     timer = setTimeout(async () => {
+      // Если курсор уже ушёл или страница сменилась — ничего не показываем
+      if (currentTargetLink !== link || location.hash !== initialHash) {
+        return;
+      }
+
       const raw = await getText(a);
+      if (currentTargetLink !== link || location.hash !== initialHash) {
+        return;
+      }
+
       const plain = raw.replace(/[#*_`>\[\]|]/g, "").replace(/\s+/g, " ").trim();
       const firstSentence = plain.split(/(?<=[.!?])\s+/)[0] || plain.slice(0, 140);
 
-      card.querySelector(".mwe-popups-title").textContent = a.title;
-      card.querySelector(".mwe-popups-category").textContent = (a.categories || []).join(", ");
-      card.querySelector(".mwe-popups-text").textContent = firstSentence + "…";
+      const titleEl = card.querySelector(".mwe-popups-title");
+      if (titleEl) titleEl.textContent = a.title;
+      const catEl = card.querySelector(".mwe-popups-category");
+      if (catEl) catEl.textContent = (a.categories || []).join(", ");
+      const textEl = card.querySelector(".mwe-popups-text");
+      if (textEl) textEl.textContent = firstSentence + "…";
 
       const rect = link.getBoundingClientRect();
       const top = window.scrollY + rect.bottom + 6;
@@ -1047,14 +1080,36 @@ function setupHovercards() {
       card.style.top = top + "px";
       card.style.left = left + "px";
       card.hidden = false;
-    }, 250);
+    }, 280);
   });
 
   document.addEventListener("mouseout", (e) => {
-    if (e.target.closest("a.mw-wiki-link")) {
-      clearTimeout(timer);
-      card.hidden = true;
+    const link = e.target.closest("a.mw-wiki-link");
+    if (link) {
+      const related = e.relatedTarget;
+      if (!related || !related.closest("#mw-hovercard")) {
+        hideCard();
+      }
     }
+  });
+
+  card.addEventListener("mouseleave", () => {
+    hideCard();
+  });
+
+  // При клике на любую ссылку или в любое место страницы — мгновенно скрываем
+  document.addEventListener("click", () => {
+    hideCard();
+  });
+
+  // При скролле скрываем
+  window.addEventListener("scroll", () => {
+    hideCard();
+  }, { passive: true });
+
+  // При смене страницы/хэша скрываем
+  window.addEventListener("hashchange", () => {
+    hideCard();
   });
 }
 
