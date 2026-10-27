@@ -249,20 +249,24 @@ function updateTabs(kind, arg) {
 
 function setPage(title, html, id, options = {}) {
   currentArticleId = id || "main";
-  $("#title").textContent = title;
-  $("#article").innerHTML = html;
+  const titleEl = $("#title");
+  if (titleEl) titleEl.textContent = title;
+  const articleEl = $("#article");
+  if (articleEl) articleEl.innerHTML = html;
 
   // Оглавление
-  const toc = $("#toc");
-  toc.hidden = true;
-  toc.innerHTML = "";
+  const oldToc = document.getElementById("toc");
+  if (oldToc) oldToc.remove();
 
   // Подзаголовки
-  $("#siteSub").textContent = options.siteSub || "Материал из OMG SAMSA NOTE — свободной энциклопедии";
-  $("#contentSub").innerHTML = options.contentSub || "";
+  const siteSub = $("#siteSub");
+  if (siteSub) siteSub.textContent = options.siteSub || "Материал из OMG SAMSA NOTE — свободной энциклопедии";
+  const contentSub = $("#contentSub");
+  if (contentSub) contentSub.innerHTML = options.contentSub || "";
 
   // Категории
-  $("#categories").innerHTML = "";
+  const catEl = $("#categories");
+  if (catEl) catEl.innerHTML = "";
   const catlinksEl = $("#catlinks");
   if (catlinksEl) catlinksEl.hidden = true;
 
@@ -745,11 +749,12 @@ function renderMarkdown(md, articleId) {
 
 function buildToc() {
   const heads = [...document.querySelectorAll("#article h2, #article h3")];
-  const toc = $("#toc");
+
+  // Удаляем старый toc, если остался
+  const oldToc = document.getElementById("toc");
+  if (oldToc) oldToc.remove();
 
   if (heads.length < 3) {
-    toc.hidden = true;
-    toc.innerHTML = "";
     return;
   }
 
@@ -786,8 +791,11 @@ function buildToc() {
   if (n2 > 0) html += "</li>";
   html += "</ul>";
 
+  const toc = document.createElement("div");
+  toc.id = "toc";
+  toc.className = "toc";
+  toc.setAttribute("role", "navigation");
   toc.innerHTML = html;
-  toc.hidden = false;
 
   // Плавный скролл по клику
   toc.onclick = (e) => {
@@ -800,21 +808,29 @@ function buildToc() {
   };
 
   // Кнопка [скрыть] / [показать]
-  const toggleBtn = $("#toc-toggle");
+  const toggleBtn = toc.querySelector("#toc-toggle");
   if (toggleBtn) {
     toggleBtn.onclick = (e) => {
       e.preventDefault();
-      const list = $("#toc-list");
-      const isHidden = list.style.display === "none";
-      list.style.display = isHidden ? "block" : "none";
-      toggleBtn.textContent = isHidden ? "скрыть" : "показать";
+      const list = toc.querySelector("#toc-list");
+      if (list) {
+        const isHidden = list.style.display === "none";
+        list.style.display = isHidden ? "block" : "none";
+        toggleBtn.textContent = isHidden ? "скрыть" : "показать";
+      }
     };
   }
 
-  // Вставляем оглавление после первого абзаца, если он есть
+  // Вставляем оглавление перед первым h2, или после первого абзаца, или в начало статьи
+  const firstH2 = $("#article h2");
   const firstP = $("#article p");
-  if (firstP) {
+  if (firstH2) {
+    firstH2.before(toc);
+  } else if (firstP) {
     firstP.after(toc);
+  } else {
+    const art = $("#article");
+    if (art) art.prepend(toc);
   }
 }
 
