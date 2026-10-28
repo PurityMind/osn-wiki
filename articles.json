@@ -62,5 +62,11 @@
     "title": "Передача владельца",
     "file": "peredacha.md",
     "categories": ["События"]
+  },
+  {
+ 	"id": "novyjgod25",
+  	"title": "Новый год 2025",
+  	"file": "novyjgod25.md",
+  	"categories": ["События", "Эры/периоды"]
   }
 ]

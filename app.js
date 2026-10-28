@@ -592,14 +592,6 @@ function showInfoView(id) {
 }
 
 function showSpecial(page) {
-  if (page === "login") {
-    openModal("Вход в систему", `
-      <p>OMG SAMSA NOTE Wiki работает в режиме открытого чтения.</p>
-      <p>Для добавления новых статей или правок контента изменения вносятся через Git-репозиторий контрибуторами канала.</p>
-      <p>См. подробное руководство: <a href="#/wiki/how-to-edit" onclick="closeModal()">Как добавить статью</a>.</p>
-    `);
-    return;
-  }
   if (page === "privacy") {
     setPage("Политика конфиденциальности", `
       <p>OMG SAMSA NOTE Wiki уважает конфиденциальность участников.</p>
@@ -1172,12 +1164,6 @@ function setupTools() {
   $("#tool-print").onclick = (e) => {
     e.preventDefault();
     window.print();
-  };
-
-  // Вход
-  $("#link-login").onclick = (e) => {
-    e.preventDefault();
-    showSpecial("login");
   };
 
   // Сообщить об ошибке
