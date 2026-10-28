@@ -108,7 +108,7 @@ a.external {
   background-repeat: repeat-x;
 }
 #mw-head-base {
-  margin-top: -5em;
+  margin-top: -6.5em;
   margin-left: 10em;
   height: 5em;
 }
@@ -154,12 +154,12 @@ a.external {
 #left-navigation {
   float: left;
   margin-left: 160px;
-  margin-top: 2.5em;
+  margin-top: 1em;
   margin-bottom: -1px;
 }
 #right-navigation {
   float: right;
-  margin-top: 2.5em;
+  margin-top: 1em;
   margin-right: 16px;
   margin-bottom: -1px;
   display: flex;
