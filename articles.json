@@ -30,6 +30,12 @@
     "categories": ["Мемы"]
   },
   {
+    "id": "pomosi_huy",
+    "title": "Помоси хуй",
+    "file": "pomosi_huy.md",
+    "categories": ["Мемы"]
+  },
+  {
     "id": "xiner",
     "title": "Xiner (aka zord/PurityMind)",
     "aliases": ["Хинер"],
