@@ -19,7 +19,7 @@ def generate():
     try:
         output = subprocess.check_output(
             ["git", "log", "--name-only", "--pretty=format:COMMIT:%H|%an|%ad|%s", "--date=iso"],
-            text=True
+            encoding='utf-8', errors='replace'
         )
         for line in output.splitlines():
             line = line.strip()
