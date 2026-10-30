@@ -348,29 +348,33 @@ a.external {
 #mw-navigation h2 {
   display: none;
 }
+
 #p-logo {
   position: absolute;
   top: 0;
   left: 0;
   width: 160px;
   height: 160px;
-  text-align: center;
   z-index: 50;
 }
+
 .mw-wiki-logo {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   width: 160px;
   height: 160px;
   text-decoration: none;
+  text-align: center;
 }
+
 .mw-wiki-logo:hover {
   text-decoration: none;
 }
+
 .mw-wiki-logo img {
   display: block;
-  margin: 0 auto;
 }
 
 #mw-panel {
