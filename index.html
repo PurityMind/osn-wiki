@@ -28,11 +28,11 @@
     <div id="right-navigation">
       <nav id="p-views" class="vectorTabs" aria-label="Действия над страницей">
         <ul id="view-tabs">
-          <li id="ca-view" class="selected"><a href="#/" id="tab-view"><span>Чтение</span></a></li>
-          <li id="ca-viewsource"><a href="#/source" id="tab-source"><span>Код</span></a></li>
-          <li id="ca-history"><a href="#/history" id="tab-history"><span>История</span></a></li>
+          <li id="ca-view" class="selected"><a href="#/" id="tab-view"><i class="mdl2-icon">&#xE8A5;</i> <span>Чтение</span></a></li>
+          <li id="ca-viewsource"><a href="#/source" id="tab-source"><i class="mdl2-icon">&#xE943;</i> <span>Код</span></a></li>
+          <li id="ca-history"><a href="#/history" id="tab-history"><i class="mdl2-icon">&#xE81C;</i> <span>История</span></a></li>
           <li id="ca-watch" class="icon">
-            <button id="btn-watch" type="button" title="Добавить страницу в список наблюдения" aria-label="В список наблюдения">☆</button>
+            <button id="btn-watch" type="button" title="Добавить страницу в список наблюдения" aria-label="В список наблюдения"><i class="mdl2-icon">&#xE734;</i></button>
           </li>
         </ul>
       </nav>
@@ -40,16 +40,11 @@
       <div id="p-search" role="search">
         <form id="searchform" action="#" onsubmit="return false;">
           <div id="simpleSearch">
-            <svg class="search-input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
+            <i class="mdl2-icon search-input-icon">&#xE721;</i>
             <input type="search" name="search" placeholder="Поиск в вики..." title="Поиск в вики [Alt+Shift+F или /]" accesskey="f" id="searchInput" autocomplete="off">
             <kbd class="search-kbd" title="Горячая клавиша /">/</kbd>
             <button type="submit" id="searchButton" title="Искать страницы, содержащие этот текст" aria-label="Поиск">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
+              <i class="mdl2-icon">&#xE721;</i>
             </button>
           </div>
           <div id="results" class="mw-search-suggest" hidden></div>
@@ -57,20 +52,8 @@
       </div>
 
       <button id="theme-toggle" class="theme-toggle-btn" type="button" title="Переключить тему" aria-label="Переключить тему">
-        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="5"></circle>
-          <line x1="12" y1="1" x2="12" y2="3"></line>
-          <line x1="12" y1="21" x2="12" y2="23"></line>
-          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-          <line x1="1" y1="12" x2="3" y2="12"></line>
-          <line x1="21" y1="12" x2="23" y2="12"></line>
-          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-        </svg>
-        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-        </svg>
+        <i class="mdl2-icon sun-icon">&#xE706;</i>
+        <i class="mdl2-icon moon-icon">&#xE708;</i>
       </button>
     </div>
   </header>
@@ -90,11 +73,7 @@
     <!-- Mobile header bar -->
     <div id="mw-header-mobile">
       <button id="menu-btn" aria-label="Открыть навигацию">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="3" y1="12" x2="21" y2="12"></line>
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-          <line x1="3" y1="18" x2="21" y2="18"></line>
-        </svg>
+        <i class="mdl2-icon">&#xE700;</i>
       </button>
       <a class="mobile-logo" href="#/">
         <img src="logo.png" alt="OMG SAMSA NOTE" width="28" height="28">
@@ -102,26 +81,11 @@
       </a>
       <div class="mobile-header-actions">
         <button id="mobile-theme-toggle" class="theme-toggle-btn" type="button" title="Переключить тему" aria-label="Переключить тему">
-          <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="5"></circle>
-            <line x1="12" y1="1" x2="12" y2="3"></line>
-            <line x1="12" y1="21" x2="12" y2="23"></line>
-            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-            <line x1="1" y1="12" x2="3" y2="12"></line>
-            <line x1="21" y1="12" x2="23" y2="12"></line>
-            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-          </svg>
-          <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
+          <i class="mdl2-icon sun-icon">&#xE706;</i>
+          <i class="mdl2-icon moon-icon">&#xE708;</i>
         </button>
         <button id="mobile-search-btn" aria-label="Поиск">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
+          <i class="mdl2-icon">&#xE721;</i>
         </button>
       </div>
     </div>
@@ -137,9 +101,9 @@
         <h3>Текущая страница</h3>
         <div class="body">
           <ul>
-            <li><a href="#/" id="mobile-tab-view">Чтение статьи</a></li>
-            <li><a href="#/source" id="mobile-tab-source">Просмотр кода</a></li>
-            <li><a href="#/history" id="mobile-tab-history">История правок</a></li>
+            <li><a href="#/" id="mobile-tab-view"><span class="item-main"><i class="mdl2-icon">&#xE8A5;</i> <span>Чтение статьи</span></span></a></li>
+            <li><a href="#/source" id="mobile-tab-source"><span class="item-main"><i class="mdl2-icon">&#xE943;</i> <span>Просмотр кода</span></span></a></li>
+            <li><a href="#/history" id="mobile-tab-history"><span class="item-main"><i class="mdl2-icon">&#xE81C;</i> <span>История правок</span></span></a></li>
           </ul>
         </div>
       </div>
@@ -148,11 +112,11 @@
         <h3>Навигация</h3>
         <div class="body">
           <ul>
-            <li id="n-mainpage"><a href="#/">Заглавная страница</a></li>
-            <li id="n-categories"><a href="#/categories">Рубрикация</a></li>
-            <li id="n-recentchanges"><a href="#/recentchanges">Свежие правки</a></li>
-            <li id="n-randompage"><a href="#/random">Случайная статья</a></li>
-            <li id="n-help"><a href="#/wiki/how-to-edit">Справка</a></li>
+            <li id="n-mainpage"><a href="#/"><span class="item-main"><i class="mdl2-icon">&#xE80F;</i> <span>Заглавная страница</span></span></a></li>
+            <li id="n-categories"><a href="#/categories"><span class="item-main"><i class="mdl2-icon">&#xE8EC;</i> <span>Рубрикация</span></span></a></li>
+            <li id="n-recentchanges"><a href="#/recentchanges"><span class="item-main"><i class="mdl2-icon">&#xE72C;</i> <span>Свежие правки</span></span></a></li>
+            <li id="n-randompage"><a href="#/random"><span class="item-main"><i class="mdl2-icon">&#xE8B1;</i> <span>Случайная статья</span></span></a></li>
+            <li id="n-help"><a href="#/wiki/how-to-edit"><span class="item-main"><i class="mdl2-icon">&#xE897;</i> <span>Справка</span></span></a></li>
           </ul>
         </div>
       </div>
@@ -161,9 +125,9 @@
         <h3>Участие</h3>
         <div class="body">
           <ul>
-            <li id="n-how-to-edit"><a href="#/wiki/how-to-edit">Как добавить статью</a></li>
-            <li id="n-markdown"><a href="#/wiki/markdown">Разметка Markdown</a></li>
-            <li id="n-bugreport"><a href="#/special/feedback" id="link-bugreport">Сообщить об ошибке</a></li>
+            <li id="n-how-to-edit"><a href="#/wiki/how-to-edit"><span class="item-main"><i class="mdl2-icon">&#xE710;</i> <span>Как добавить статью</span></span></a></li>
+            <li id="n-markdown"><a href="#/wiki/markdown"><span class="item-main"><i class="mdl2-icon">&#xE943;</i> <span>Разметка Markdown</span></span></a></li>
+            <li id="n-bugreport"><a href="#/special/feedback" id="link-bugreport"><span class="item-main"><i class="mdl2-icon">&#xED15;</i> <span>Сообщить об ошибке</span></span></a></li>
           </ul>
         </div>
       </div>
@@ -172,12 +136,12 @@
         <h3>Инструменты</h3>
         <div class="body">
           <ul>
-            <li id="t-whatlinkshere"><a href="#/whatlinkshere" id="tool-whatlinkshere">Ссылки сюда</a></li>
-            <li id="t-relatedchanges"><a href="#/recentchanges">Связанные правки</a></li>
-            <li id="t-specialpages"><a href="#/special">Служебные страницы</a></li>
-            <li id="t-permalink"><a href="#" id="tool-permalink">Постоянная ссылка</a></li>
-            <li id="t-info"><a href="#/info" id="tool-info">Сведения о странице</a></li>
-            <li id="t-print"><a href="#" id="tool-print">Версия для печати</a></li>
+            <li id="t-whatlinkshere"><a href="#/whatlinkshere" id="tool-whatlinkshere"><span class="item-main"><i class="mdl2-icon">&#xE71B;</i> <span>Ссылки сюда</span></span></a></li>
+            <li id="t-relatedchanges"><a href="#/recentchanges"><span class="item-main"><i class="mdl2-icon">&#xE81C;</i> <span>Связанные правки</span></span></a></li>
+            <li id="t-specialpages"><a href="#/special"><span class="item-main"><i class="mdl2-icon">&#xE713;</i> <span>Служебные страницы</span></span></a></li>
+            <li id="t-permalink"><a href="#" id="tool-permalink"><span class="item-main"><i class="mdl2-icon">&#xE72D;</i> <span>Постоянная ссылка</span></span></a></li>
+            <li id="t-info"><a href="#/info" id="tool-info"><span class="item-main"><i class="mdl2-icon">&#xE946;</i> <span>Сведения о странице</span></span></a></li>
+            <li id="t-print"><a href="#" id="tool-print"><span class="item-main"><i class="mdl2-icon">&#xE749;</i> <span>Версия для печати</span></span></a></li>
           </ul>
         </div>
       </div>

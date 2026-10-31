@@ -178,6 +178,85 @@
   display: none !important;
 }
 
+/* ==========================================================================
+   SEGOE MDL2 ASSETS ICONS
+   ========================================================================== */
+
+@font-face {
+  font-family: "Segoe MDL2 Assets";
+  src: local("Segoe MDL2 Assets");
+}
+
+.mdl2-icon {
+  font-family: "Segoe MDL2 Assets", "Segoe UI Symbol", sans-serif;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 16px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-rendering: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  vertical-align: middle;
+}
+
+.item-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.portal .body li a .mdl2-icon {
+  font-size: 15px;
+  color: var(--text-muted);
+  width: 16px;
+  text-align: center;
+  transition: color 0.1s ease;
+}
+.portal .body li a:hover .mdl2-icon,
+.portal .body li a.current .mdl2-icon {
+  color: var(--accent);
+}
+
+.vectorTabs li a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.vectorTabs li a .mdl2-icon {
+  font-size: 14px;
+}
+
+.search-input-icon.mdl2-icon {
+  font-size: 13px;
+  margin-right: 6px;
+  color: var(--text-muted);
+}
+#searchButton .mdl2-icon {
+  font-size: 14px;
+}
+.theme-toggle-btn .mdl2-icon {
+  font-size: 16px;
+}
+#menu-btn .mdl2-icon {
+  font-size: 18px;
+}
+#mobile-search-btn .mdl2-icon {
+  font-size: 16px;
+}
+#ca-watch button .mdl2-icon {
+  font-size: 15px;
+}
+
 html, body {
   margin: 0;
   padding: 0;

@@ -148,11 +148,11 @@ function buildSidebar() {
   const catKeys = Object.keys(cats).sort((a, b) => a.localeCompare(b, "ru"));
 
   $("#cats").innerHTML = catKeys
-    .map((c) => `<li><a href="#/category/${encodeURIComponent(c)}"><span>${esc(c)}</span><span class="cat-count">${cats[c].length}</span></a></li>`)
+    .map((c) => `<li><a href="#/category/${encodeURIComponent(c)}"><span class="item-main"><i class="mdl2-icon">&#xE8A7;</i> <span>${esc(c)}</span></span><span class="cat-count">${cats[c].length}</span></a></li>`)
     .join("");
 
   $("#all").innerHTML = ARTICLES
-    .map((a) => `<li><a data-id="${a.id}" href="#/wiki/${a.id}" title="${esc(a.title)}">${esc(a.title)}</a></li>`)
+    .map((a) => `<li><a data-id="${a.id}" href="#/wiki/${a.id}" title="${esc(a.title)}"><span class="item-main"><i class="mdl2-icon">&#xE7C3;</i> <span>${esc(a.title)}</span></span></a></li>`)
     .join("");
 }
 
@@ -1204,7 +1204,10 @@ function updateWatchButton(id) {
   if (!watchItem) return;
   const isWatched = getWatchlist().includes(id);
   watchItem.classList.toggle("watched", isWatched);
-  watchItem.querySelector("button").textContent = isWatched ? "★" : "☆";
+  const btn = watchItem.querySelector("button");
+  if (btn) {
+    btn.innerHTML = `<i class="mdl2-icon">${isWatched ? "&#xE735;" : "&#xE734;"}</i>`;
+  }
 }
 
 /* ---------- Инструменты панели ---------- */
