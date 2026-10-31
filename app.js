@@ -148,11 +148,11 @@ function buildSidebar() {
   const catKeys = Object.keys(cats).sort((a, b) => a.localeCompare(b, "ru"));
 
   $("#cats").innerHTML = catKeys
-    .map((c) => `<li><a href="#/category/${encodeURIComponent(c)}"><span class="item-main"><i class="mdl2-icon">&#xE8A7;</i> <span>${esc(c)}</span></span><span class="cat-count">${cats[c].length}</span></a></li>`)
+    .map((c) => `<li><a href="#/category/${encodeURIComponent(c)}"><span class="item-main"><svg class="mdl2-icon" aria-hidden="true"><use href="#icon-tag"></use></svg> <span>${esc(c)}</span></span><span class="cat-count">${cats[c].length}</span></a></li>`)
     .join("");
 
   $("#all").innerHTML = ARTICLES
-    .map((a) => `<li><a data-id="${a.id}" href="#/wiki/${a.id}" title="${esc(a.title)}"><span class="item-main"><i class="mdl2-icon">&#xE7C3;</i> <span>${esc(a.title)}</span></span></a></li>`)
+    .map((a) => `<li><a data-id="${a.id}" href="#/wiki/${a.id}" title="${esc(a.title)}"><span class="item-main"><svg class="mdl2-icon" aria-hidden="true"><use href="#icon-article"></use></svg> <span>${esc(a.title)}</span></span></a></li>`)
     .join("");
 }
 
@@ -1206,7 +1206,7 @@ function updateWatchButton(id) {
   watchItem.classList.toggle("watched", isWatched);
   const btn = watchItem.querySelector("button");
   if (btn) {
-    btn.innerHTML = `<i class="mdl2-icon">${isWatched ? "&#xE735;" : "&#xE734;"}</i>`;
+    btn.innerHTML = `<svg class="mdl2-icon" aria-hidden="true"><use href="${isWatched ? "#icon-star-fill" : "#icon-star"}"></use></svg>`;
   }
 }
 

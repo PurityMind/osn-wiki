@@ -15,9 +15,129 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body class="mediawiki ltr sitedir-ltr mw-hide-empty-elt ns-0 skin-vector">
+  <!-- SVG Sprite for MDL2 Icons (100% Cross-Platform Vector) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display: none;" aria-hidden="true">
+    <symbol id="icon-menu" viewBox="0 0 20 20">
+      <rect x="2" y="4" width="16" height="2" fill="currentColor"/>
+      <rect x="2" y="9" width="16" height="2" fill="currentColor"/>
+      <rect x="2" y="14" width="16" height="2" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-search" viewBox="0 0 20 20">
+      <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/>
+      <line x1="12.5" y1="12.5" x2="17.5" y2="17.5" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+    </symbol>
+    <symbol id="icon-sun" viewBox="0 0 20 20">
+      <circle cx="10" cy="10" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/>
+      <line x1="10" y1="2" x2="10" y2="4.5" stroke="currentColor" stroke-width="2"/>
+      <line x1="10" y1="15.5" x2="10" y2="18" stroke="currentColor" stroke-width="2"/>
+      <line x1="2" y1="10" x2="4.5" y2="10" stroke="currentColor" stroke-width="2"/>
+      <line x1="15.5" y1="10" x2="18" y2="10" stroke="currentColor" stroke-width="2"/>
+      <line x1="4.34" y1="4.34" x2="6.11" y2="6.11" stroke="currentColor" stroke-width="2"/>
+      <line x1="13.89" y1="13.89" x2="15.66" y2="15.66" stroke="currentColor" stroke-width="2"/>
+      <line x1="4.34" y1="15.66" x2="6.11" y2="13.89" stroke="currentColor" stroke-width="2"/>
+      <line x1="13.89" y1="6.11" x2="15.66" y2="4.34" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="icon-moon" viewBox="0 0 20 20">
+      <path d="M17 12.5A7.5 7.5 0 1 1 7.5 3a6 6 0 0 0 9.5 9.5z" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="icon-read" viewBox="0 0 20 20">
+      <rect x="3.5" y="2.5" width="13" height="15" rx="0.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <line x1="6.5" y1="6.5" x2="13.5" y2="6.5" stroke="currentColor" stroke-width="1.8"/>
+      <line x1="6.5" y1="10" x2="13.5" y2="10" stroke="currentColor" stroke-width="1.8"/>
+      <line x1="6.5" y1="13.5" x2="10.5" y2="13.5" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="icon-code" viewBox="0 0 20 20">
+      <polyline points="6.5 6 2.5 10 6.5 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/>
+      <polyline points="13.5 6 17.5 10 13.5 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/>
+      <line x1="11.5" y1="5" x2="8.5" y2="15" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="icon-history" viewBox="0 0 20 20">
+      <circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <polyline points="10 5.5 10 10 13.5 10" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="icon-star" viewBox="0 0 20 20">
+      <polygon points="10 2.5 12.5 7.5 18 8.2 14 12 15 17.5 10 14.8 5 17.5 6 12 2 8.2 7.5 7.5 10 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-star-fill" viewBox="0 0 20 20">
+      <polygon points="10 2.5 12.5 7.5 18 8.2 14 12 15 17.5 10 14.8 5 17.5 6 12 2 8.2 7.5 7.5 10 2.5" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-home" viewBox="0 0 20 20">
+      <path d="M2.5 9.5L10 3l7.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M4.5 8.5V17h11V8.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 17v-5h4v5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="icon-categories" viewBox="0 0 20 20">
+      <rect x="2.5" y="2.5" width="6" height="6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <rect x="11.5" y="2.5" width="6" height="6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <rect x="2.5" y="11.5" width="6" height="6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <rect x="11.5" y="11.5" width="6" height="6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="icon-sync" viewBox="0 0 20 20">
+      <path d="M16 10a6 6 0 1 1-1.8-4.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <polyline points="15 2.5 15 6.5 11 6.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="icon-random" viewBox="0 0 20 20">
+      <path d="M3 15h3.5l4-10H17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/>
+      <polyline points="14.5 2.5 17.5 5 14.5 7.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M3 5h3.5l1.8 4.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12.7 12.5L14 15h3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <polyline points="14.5 12.5 17.5 15 14.5 17.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="icon-help" viewBox="0 0 20 20">
+      <circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 8a2 2 0 1 1 3 1.8c-.8.5-1 1-1 1.7" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <circle cx="10" cy="14.2" r="0.6" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-edit" viewBox="0 0 20 20">
+      <line x1="10" y1="3.5" x2="10" y2="16.5" stroke="currentColor" stroke-width="1.8"/>
+      <line x1="3.5" y1="10" x2="16.5" y2="10" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="icon-markdown" viewBox="0 0 20 20">
+      <rect x="2.5" y="3.5" width="15" height="13" rx="0.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <polyline points="5.5 12 5.5 8 7.5 10 9.5 8 9.5 12" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <polyline points="12.5 10 14 12 15.5 10" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <line x1="14" y1="8" x2="14" y2="12" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="icon-bug" viewBox="0 0 20 20">
+      <path d="M3 4.5h14v10H6l-3 3V4.5z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="icon-link" viewBox="0 0 20 20">
+      <path d="M8.5 11.5a3.8 3.8 0 0 0 5.4 0l2.5-2.5a3.8 3.8 0 0 0-5.4-5.4L9.8 4.8" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M11.5 8.5a3.8 3.8 0 0 0-5.4 0L3.6 11a3.8 3.8 0 1 0 5.4 5.4l1.2-1.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="icon-settings" viewBox="0 0 20 20">
+      <circle cx="10" cy="10" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M10 2.5v2m0 11v2M2.5 10h2m11 0h2m-2.4-5.1l-1.4 1.4m-7.2 7.2l-1.4 1.4m0-10l1.4 1.4m7.2 7.2l1.4 1.4" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="icon-pin" viewBox="0 0 20 20">
+      <line x1="10" y1="13" x2="10" y2="17.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M6 3.5h8l-1 5 2 2v2H5v-2l2-2-1-5z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="icon-info" viewBox="0 0 20 20">
+      <circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <line x1="10" y1="9" x2="10" y2="14" stroke="currentColor" stroke-width="1.8"/>
+      <circle cx="10" cy="6.5" r="0.6" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-print" viewBox="0 0 20 20">
+      <path d="M5 6V2.5h10V6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M5 14H3a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <rect x="5" y="11" width="10" height="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="icon-tag" viewBox="0 0 20 20">
+      <path d="M17 10.5L10.5 17 3 9.5V3h6.5L17 10.5z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <circle cx="6.5" cy="6.5" r="1" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-article" viewBox="0 0 20 20">
+      <path d="M5 2.5h7l4 4V17.5H5V2.5z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <polyline points="12 2.5 12 6.5 16 6.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <line x1="8" y1="10.5" x2="12" y2="10.5" stroke="currentColor" stroke-width="1.8"/>
+      <line x1="8" y1="14" x2="13" y2="14" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+  </svg>
+
   <a class="mw-jump-link" href="#content">Перейти к содержанию</a>
 
   <div id="mw-page-base" class="noprint"></div>
@@ -28,11 +148,11 @@
     <div id="right-navigation">
       <nav id="p-views" class="vectorTabs" aria-label="Действия над страницей">
         <ul id="view-tabs">
-          <li id="ca-view" class="selected"><a href="#/" id="tab-view"><i class="mdl2-icon">&#xE8A5;</i> <span>Чтение</span></a></li>
-          <li id="ca-viewsource"><a href="#/source" id="tab-source"><i class="mdl2-icon">&#xE943;</i> <span>Код</span></a></li>
-          <li id="ca-history"><a href="#/history" id="tab-history"><i class="mdl2-icon">&#xE81C;</i> <span>История</span></a></li>
+          <li id="ca-view" class="selected"><a href="#/" id="tab-view"><svg class="mdl2-icon" aria-hidden="true"><use href="#icon-read"></use></svg> <span>Чтение</span></a></li>
+          <li id="ca-viewsource"><a href="#/source" id="tab-source"><svg class="mdl2-icon" aria-hidden="true"><use href="#icon-code"></use></svg> <span>Код</span></a></li>
+          <li id="ca-history"><a href="#/history" id="tab-history"><svg class="mdl2-icon" aria-hidden="true"><use href="#icon-history"></use></svg> <span>История</span></a></li>
           <li id="ca-watch" class="icon">
-            <button id="btn-watch" type="button" title="Добавить страницу в список наблюдения" aria-label="В список наблюдения"><i class="mdl2-icon">&#xE734;</i></button>
+            <button id="btn-watch" type="button" title="Добавить страницу в список наблюдения" aria-label="В список наблюдения"><svg class="mdl2-icon" aria-hidden="true"><use href="#icon-star"></use></svg></button>
           </li>
         </ul>
       </nav>
@@ -40,11 +160,11 @@
       <div id="p-search" role="search">
         <form id="searchform" action="#" onsubmit="return false;">
           <div id="simpleSearch">
-            <i class="mdl2-icon search-input-icon">&#xE721;</i>
+            <svg class="mdl2-icon search-input-icon" aria-hidden="true"><use href="#icon-search"></use></svg>
             <input type="search" name="search" placeholder="Поиск в вики..." title="Поиск в вики [Alt+Shift+F или /]" accesskey="f" id="searchInput" autocomplete="off">
             <kbd class="search-kbd" title="Горячая клавиша /">/</kbd>
             <button type="submit" id="searchButton" title="Искать страницы, содержащие этот текст" aria-label="Поиск">
-              <i class="mdl2-icon">&#xE721;</i>
+              <svg class="mdl2-icon" aria-hidden="true"><use href="#icon-search"></use></svg>
             </button>
           </div>
           <div id="results" class="mw-search-suggest" hidden></div>
@@ -52,8 +172,8 @@
       </div>
 
       <button id="theme-toggle" class="theme-toggle-btn" type="button" title="Переключить тему" aria-label="Переключить тему">
-        <i class="mdl2-icon sun-icon">&#xE706;</i>
-        <i class="mdl2-icon moon-icon">&#xE708;</i>
+        <svg class="mdl2-icon sun-icon" aria-hidden="true"><use href="#icon-sun"></use></svg>
+        <svg class="mdl2-icon moon-icon" aria-hidden="true"><use href="#icon-moon"></use></svg>
       </button>
     </div>
   </header>
@@ -73,7 +193,7 @@
     <!-- Mobile header bar -->
     <div id="mw-header-mobile">
       <button id="menu-btn" aria-label="Открыть навигацию">
-        <i class="mdl2-icon">&#xE700;</i>
+        <svg class="mdl2-icon" aria-hidden="true"><use href="#icon-menu"></use></svg>
       </button>
       <a class="mobile-logo" href="#/">
         <img src="logo.png" alt="OMG SAMSA NOTE" width="28" height="28">
@@ -81,11 +201,11 @@
       </a>
       <div class="mobile-header-actions">
         <button id="mobile-theme-toggle" class="theme-toggle-btn" type="button" title="Переключить тему" aria-label="Переключить тему">
-          <i class="mdl2-icon sun-icon">&#xE706;</i>
-          <i class="mdl2-icon moon-icon">&#xE708;</i>
+          <svg class="mdl2-icon sun-icon" aria-hidden="true"><use href="#icon-sun"></use></svg>
+          <svg class="mdl2-icon moon-icon" aria-hidden="true"><use href="#icon-moon"></use></svg>
         </button>
         <button id="mobile-search-btn" aria-label="Поиск">
-          <i class="mdl2-icon">&#xE721;</i>
+          <svg class="mdl2-icon" aria-hidden="true"><use href="#icon-search"></use></svg>
         </button>
       </div>
     </div>
@@ -101,9 +221,9 @@
         <h3>Текущая страница</h3>
         <div class="body">
           <ul>
-            <li><a href="#/" id="mobile-tab-view"><span class="item-main"><i class="mdl2-icon">&#xE8A5;</i> <span>Чтение статьи</span></span></a></li>
-            <li><a href="#/source" id="mobile-tab-source"><span class="item-main"><i class="mdl2-icon">&#xE943;</i> <span>Просмотр кода</span></span></a></li>
-            <li><a href="#/history" id="mobile-tab-history"><span class="item-main"><i class="mdl2-icon">&#xE81C;</i> <span>История правок</span></span></a></li>
+            <li><a href="#/" id="mobile-tab-view"><span class="item-main"><svg class="mdl2-icon" aria-hidden="true"><use href="#icon-read"></use></svg> <span>Чтение статьи</span></span></a></li>
+            <li><a href="#/source" id="mobile-tab-source"><span class="item-main"><svg class="mdl2-icon" aria-hidden="true"><use href="#icon-code"></use></svg> <span>Просмотр кода</span></span></a></li>
+            <li><a href="#/history" id="mobile-tab-history"><span class="item-main"><svg class="mdl2-icon" aria-hidden="true"><use href="#icon-history"></use></svg> <span>История правок</span></span></a></li>
           </ul>
         </div>
       </div>
@@ -112,11 +232,11 @@
         <h3>Навигация</h3>
         <div class="body">
           <ul>
-            <li id="n-mainpage"><a href="#/"><span class="item-main"><i class="mdl2-icon">&#xE80F;</i> <span>Заглавная страница</span></span></a></li>
-            <li id="n-categories"><a href="#/categories"><span class="item-main"><i class="mdl2-icon">&#xE8EC;</i> <span>Рубрикация</span></span></a></li>
-            <li id="n-recentchanges"><a href="#/recentchanges"><span class="item-main"><i class="mdl2-icon">&#xE72C;</i> <span>Свежие правки</span></span></a></li>
-            <li id="n-randompage"><a href="#/random"><span class="item-main"><i class="mdl2-icon">&#xE8B1;</i> <span>Случайная статья</span></span></a></li>
-            <li id="n-help"><a href="#/wiki/how-to-edit"><span class="item-main"><i class="mdl2-icon">&#xE897;</i> <span>Справка</span></span></a></li>
+            <li id="n-mainpage"><a href="#/"><span class="item-main"><svg class="mdl2-icon" aria-hidden="true"><use href="#icon-home"></use></svg> <span>Заглавная страница</span></span></a></li>
+            <li id="n-categories"><a href="#/categories"><span class="item-main"><svg class="mdl2-icon" aria-hidden="true"><use href="#icon-categories"></use></svg> <span>Рубрикация</span></span></a></li>
+            <li id="n-recentchanges"><a href="#/recentchanges"><span class="item-main"><svg class="mdl2-icon" aria-hidden="true"><use href="#icon-sync"></use></svg> <span>Свежие правки</span></span></a></li>
+            <li id="n-randompage"><a href="#/random"><span class="item-main"><svg class="mdl2-icon" aria-hidden="true"><use href="#icon-random"></use></svg> <span>Случайная статья</span></span></a></li>
+            <li id="n-help"><a href="#/wiki/how-to-edit"><span class="item-main"><svg class="mdl2-icon" aria-hidden="true"><use href="#icon-help"></use></svg> <span>Справка</span></span></a></li>
           </ul>
         </div>
       </div>
@@ -125,9 +245,9 @@
         <h3>Участие</h3>
         <div class="body">
           <ul>
-            <li id="n-how-to-edit"><a href="#/wiki/how-to-edit"><span class="item-main"><i class="mdl2-icon">&#xE710;</i> <span>Как добавить статью</span></span></a></li>
-            <li id="n-markdown"><a href="#/wiki/markdown"><span class="item-main"><i class="mdl2-icon">&#xE943;</i> <span>Разметка Markdown</span></span></a></li>
-            <li id="n-bugreport"><a href="#/special/feedback" id="link-bugreport"><span class="item-main"><i class="mdl2-icon">&#xED15;</i> <span>Сообщить об ошибке</span></span></a></li>
+            <li id="n-how-to-edit"><a href="#/wiki/how-to-edit"><span class="item-main"><svg class="mdl2-icon" aria-hidden="true"><use href="#icon-edit"></use></svg> <span>Как добавить статью</span></span></a></li>
+            <li id="n-markdown"><a href="#/wiki/markdown"><span class="item-main"><svg class="mdl2-icon" aria-hidden="true"><use href="#icon-code"></use></svg> <span>Разметка Markdown</span></span></a></li>
+            <li id="n-bugreport"><a href="#/special/feedback" id="link-bugreport"><span class="item-main"><svg class="mdl2-icon" aria-hidden="true"><use href="#icon-bug"></use></svg> <span>Сообщить об ошибке</span></span></a></li>
           </ul>
         </div>
       </div>
@@ -136,12 +256,12 @@
         <h3>Инструменты</h3>
         <div class="body">
           <ul>
-            <li id="t-whatlinkshere"><a href="#/whatlinkshere" id="tool-whatlinkshere"><span class="item-main"><i class="mdl2-icon">&#xE71B;</i> <span>Ссылки сюда</span></span></a></li>
-            <li id="t-relatedchanges"><a href="#/recentchanges"><span class="item-main"><i class="mdl2-icon">&#xE81C;</i> <span>Связанные правки</span></span></a></li>
-            <li id="t-specialpages"><a href="#/special"><span class="item-main"><i class="mdl2-icon">&#xE713;</i> <span>Служебные страницы</span></span></a></li>
-            <li id="t-permalink"><a href="#" id="tool-permalink"><span class="item-main"><i class="mdl2-icon">&#xE72D;</i> <span>Постоянная ссылка</span></span></a></li>
-            <li id="t-info"><a href="#/info" id="tool-info"><span class="item-main"><i class="mdl2-icon">&#xE946;</i> <span>Сведения о странице</span></span></a></li>
-            <li id="t-print"><a href="#" id="tool-print"><span class="item-main"><i class="mdl2-icon">&#xE749;</i> <span>Версия для печати</span></span></a></li>
+            <li id="t-whatlinkshere"><a href="#/whatlinkshere" id="tool-whatlinkshere"><span class="item-main"><svg class="mdl2-icon" aria-hidden="true"><use href="#icon-link"></use></svg> <span>Ссылки сюда</span></span></a></li>
+            <li id="t-relatedchanges"><a href="#/recentchanges"><span class="item-main"><svg class="mdl2-icon" aria-hidden="true"><use href="#icon-history"></use></svg> <span>Связанные правки</span></span></a></li>
+            <li id="t-specialpages"><a href="#/special"><span class="item-main"><svg class="mdl2-icon" aria-hidden="true"><use href="#icon-settings"></use></svg> <span>Служебные страницы</span></span></a></li>
+            <li id="t-permalink"><a href="#" id="tool-permalink"><span class="item-main"><svg class="mdl2-icon" aria-hidden="true"><use href="#icon-pin"></use></svg> <span>Постоянная ссылка</span></span></a></li>
+            <li id="t-info"><a href="#/info" id="tool-info"><span class="item-main"><svg class="mdl2-icon" aria-hidden="true"><use href="#icon-info"></use></svg> <span>Сведения о странице</span></span></a></li>
+            <li id="t-print"><a href="#" id="tool-print"><span class="item-main"><svg class="mdl2-icon" aria-hidden="true"><use href="#icon-print"></use></svg> <span>Версия для печати</span></span></a></li>
           </ul>
         </div>
       </div>
