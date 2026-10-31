@@ -5,7 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OMG SAMSA NOTE Wiki</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="style.css?v=8">
+  <script>
+    (function() {
+      try {
+        var saved = localStorage.getItem("omg_wiki_theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var theme = saved || (prefersDark ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body class="mediawiki ltr sitedir-ltr mw-hide-empty-elt ns-0 skin-vector">
   <a class="mw-jump-link" href="#content">Перейти к содержанию</a>
@@ -15,21 +25,11 @@
 
   <!-- Header: Personal Tools, Vector Tabs, Search -->
   <header id="mw-head" class="noprint">
-
-    <div id="left-navigation">
-      <nav id="p-namespaces" class="vectorTabs" aria-label="Пространства имён">
-        <ul id="namespace-tabs">
-          <li id="ca-nstab-main" class="selected"><a href="#/" id="tab-article"><span>Статья</span></a></li>
-          <li id="ca-talk"><a href="#/talk" id="tab-talk"><span>Обсуждение</span></a></li>
-        </ul>
-      </nav>
-    </div>
-
     <div id="right-navigation">
       <nav id="p-views" class="vectorTabs" aria-label="Действия над страницей">
         <ul id="view-tabs">
           <li id="ca-view" class="selected"><a href="#/" id="tab-view"><span>Чтение</span></a></li>
-          <li id="ca-viewsource"><a href="#/source" id="tab-source"><span>Просмотр кода</span></a></li>
+          <li id="ca-viewsource"><a href="#/source" id="tab-source"><span>Код</span></a></li>
           <li id="ca-history"><a href="#/history" id="tab-history"><span>История</span></a></li>
           <li id="ca-watch" class="icon">
             <button id="btn-watch" type="button" title="Добавить страницу в список наблюдения" aria-label="В список наблюдения">☆</button>
@@ -40,16 +40,38 @@
       <div id="p-search" role="search">
         <form id="searchform" action="#" onsubmit="return false;">
           <div id="simpleSearch">
-            <input type="search" name="search" placeholder="Искать в OMG SAMSA NOTE" title="Искать в OMG SAMSA NOTE [Alt+Shift+F]" accesskey="f" id="searchInput" autocomplete="off">
+            <svg class="search-input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" name="search" placeholder="Поиск в вики..." title="Поиск в вики [Alt+Shift+F или /]" accesskey="f" id="searchInput" autocomplete="off">
+            <kbd class="search-kbd" title="Горячая клавиша /">/</kbd>
             <button type="submit" id="searchButton" title="Искать страницы, содержащие этот текст" aria-label="Поиск">
-              <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true">
-                <path fill="currentColor" d="M12.2 13.6a7 7 0 1 1 1.4-1.4l5.4 5.4-1.4 1.4zM3 8a5 5 0 1 0 10 0A5 5 0 0 0 3 8z"/>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
               </svg>
             </button>
           </div>
           <div id="results" class="mw-search-suggest" hidden></div>
         </form>
       </div>
+
+      <button id="theme-toggle" class="theme-toggle-btn" type="button" title="Переключить тему" aria-label="Переключить тему">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
     </div>
   </header>
 
@@ -57,26 +79,57 @@
   <aside id="mw-navigation">
     <div id="p-logo" role="banner">
       <a class="mw-wiki-logo" href="#/" title="Перейти на заглавную страницу">
-        <img src="logo.png" alt="OMG SAMSA NOTE Wiki" width="100" height="100">
-        OSN Wiki
+        <img src="logo.png" alt="OMG SAMSA NOTE Wiki" width="38" height="38">
+        <div class="logo-meta">
+          <span class="logo-name">OSN Wiki</span>
+          <span class="logo-desc">OMG SAMSA NOTE</span>
+        </div>
       </a>
     </div>
 
     <!-- Mobile header bar -->
     <div id="mw-header-mobile">
-      <button id="menu-btn" aria-label="Открыть навигацию">☰</button>
+      <button id="menu-btn" aria-label="Открыть навигацию">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
       <a class="mobile-logo" href="#/">
         <img src="logo.png" alt="OMG SAMSA NOTE" width="28" height="28">
-        <span>OMG SAMSA NOTE Wiki</span>
+        <span>OSN Wiki</span>
       </a>
-      <button id="mobile-search-btn" aria-label="Поиск">
-        <svg width="18" height="18" viewBox="0 0 20 20"><path fill="currentColor" d="M12.2 13.6a7 7 0 1 1 1.4-1.4l5.4 5.4-1.4 1.4zM3 8a5 5 0 1 0 10 0A5 5 0 0 0 3 8z"/></svg>
-      </button>
+      <div class="mobile-header-actions">
+        <button id="mobile-theme-toggle" class="theme-toggle-btn" type="button" title="Переключить тему" aria-label="Переключить тему">
+          <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <button id="mobile-search-btn" aria-label="Поиск">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+      </div>
     </div>
     <div id="mobile-search-bar" class="noprint" hidden>
       <input type="search" id="mobileSearchInput" placeholder="Искать в OMG SAMSA NOTE..." autocomplete="off">
       <div id="mobileResults" class="mw-search-suggest" hidden></div>
     </div>
+    <div id="mw-drawer-backdrop" class="drawer-backdrop noprint" hidden></div>
 
     <!-- Sidebar panels -->
     <nav id="mw-panel" class="noprint" aria-label="Панель навигации">
@@ -85,7 +138,6 @@
         <div class="body">
           <ul>
             <li><a href="#/" id="mobile-tab-view">Чтение статьи</a></li>
-            <li><a href="#/talk" id="mobile-tab-talk">Обсуждение</a></li>
             <li><a href="#/source" id="mobile-tab-source">Просмотр кода</a></li>
             <li><a href="#/history" id="mobile-tab-history">История правок</a></li>
           </ul>

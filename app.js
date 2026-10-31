@@ -39,6 +39,7 @@ async function init() {
   if (ARTICLES.length > 0) {
     indexArticles();
     buildSidebar();
+    setupTheme();
     setupSearch();
     setupMenu();
     setupModals();
@@ -147,7 +148,7 @@ function buildSidebar() {
   const catKeys = Object.keys(cats).sort((a, b) => a.localeCompare(b, "ru"));
 
   $("#cats").innerHTML = catKeys
-    .map((c) => `<li><a href="#/category/${encodeURIComponent(c)}">${esc(c)}</a> <small style="color:var(--mw-muted)">(${cats[c].length})</small></li>`)
+    .map((c) => `<li><a href="#/category/${encodeURIComponent(c)}"><span>${esc(c)}</span><span class="cat-count">${cats[c].length}</span></a></li>`)
     .join("");
 
   $("#all").innerHTML = ARTICLES
@@ -161,13 +162,68 @@ function markCurrent(id) {
   });
 }
 
+function setupTheme() {
+  const getTheme = () => document.documentElement.getAttribute("data-theme") || "light";
+
+  const updateButtons = (theme) => {
+    const isDark = theme === "dark";
+    const label = isDark ? "Переключить на светлую тему" : "Переключить на тёмную тему";
+    document.querySelectorAll(".theme-toggle-btn").forEach((btn) => {
+      btn.setAttribute("title", label);
+      btn.setAttribute("aria-label", label);
+    });
+  };
+
+  const setTheme = (theme) => {
+    document.documentElement.setAttribute("data-theme", theme);
+    try {
+      localStorage.setItem("omg_wiki_theme", theme);
+    } catch {}
+    updateButtons(theme);
+  };
+
+  const toggle = () => {
+    const next = getTheme() === "dark" ? "light" : "dark";
+    setTheme(next);
+  };
+
+  const desktopBtn = $("#theme-toggle");
+  if (desktopBtn) desktopBtn.onclick = toggle;
+  const mobileBtn = $("#mobile-theme-toggle");
+  if (mobileBtn) mobileBtn.onclick = toggle;
+
+  updateButtons(getTheme());
+
+  if (window.matchMedia) {
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+      try {
+        if (!localStorage.getItem("omg_wiki_theme")) {
+          setTheme(e.matches ? "dark" : "light");
+        }
+      } catch {}
+    });
+  }
+}
+
 function setupMenu() {
   const menuBtn = $("#menu-btn");
+  const backdrop = $("#mw-drawer-backdrop");
+  const closeMenu = () => {
+    document.body.classList.remove("menu-open");
+    if (backdrop) backdrop.hidden = true;
+  };
+
   if (menuBtn) {
-    menuBtn.onclick = () => document.body.classList.toggle("menu-open");
+    menuBtn.onclick = () => {
+      const isOpen = document.body.classList.toggle("menu-open");
+      if (backdrop) backdrop.hidden = !isOpen;
+    };
+  }
+  if (backdrop) {
+    backdrop.onclick = closeMenu;
   }
   $("#mw-panel").addEventListener("click", (e) => {
-    if (e.target.tagName === "A") document.body.classList.remove("menu-open");
+    if (e.target.tagName === "A") closeMenu();
   });
 }
 
@@ -205,7 +261,7 @@ async function routeInner() {
   if (kind === "whatlinkshere") return showWhatLinksHere(arg || currentArticleId);
   if (kind === "source") return showSourceView(arg || currentArticleId);
   if (kind === "history") return showHistoryView(arg || currentArticleId);
-  if (kind === "talk") return showTalkView(arg || currentArticleId);
+  if (kind === "talk") return location.replace("#/wiki/" + (arg || currentArticleId));
   if (kind === "info") return showInfoView(arg || currentArticleId);
   if (kind === "special") return showSpecial(arg);
 
@@ -214,37 +270,39 @@ async function routeInner() {
 
 function updateTabs(kind, arg) {
   const isArticle = kind === "" || kind === "wiki";
-  const isTalk = kind === "talk";
   const isSource = kind === "source";
   const isHistory = kind === "history";
 
-  $("#ca-nstab-main").classList.toggle("selected", !isTalk);
-  $("#ca-talk").classList.toggle("selected", isTalk);
+  const caView = $("#ca-view");
+  const caSource = $("#ca-viewsource");
+  const caHist = $("#ca-history");
 
-  $("#ca-view").classList.toggle("selected", isArticle);
-  $("#ca-viewsource").classList.toggle("selected", isSource);
-  $("#ca-history").classList.toggle("selected", isHistory);
+  if (caView) caView.classList.toggle("selected", isArticle);
+  if (caSource) caSource.classList.toggle("selected", isSource);
+  if (caHist) caHist.classList.toggle("selected", isHistory);
 
   const targetId = isArticle ? (arg || MAIN_PAGE) : (arg || currentArticleId);
-  $("#tab-article").href = "#/wiki/" + targetId;
-  $("#tab-talk").href = "#/talk/" + targetId;
-  $("#tab-view").href = "#/wiki/" + targetId;
-  $("#tab-source").href = "#/source/" + targetId;
-  $("#tab-history").href = "#/history/" + targetId;
+  const tabView = $("#tab-view");
+  const tabSource = $("#tab-source");
+  const tabHist = $("#tab-history");
+
+  if (tabView) tabView.href = "#/wiki/" + targetId;
+  if (tabSource) tabSource.href = "#/source/" + targetId;
+  if (tabHist) tabHist.href = "#/history/" + targetId;
 
   // Мобильные табы
   const mview = $("#mobile-tab-view");
-  const mtalk = $("#mobile-tab-talk");
   const msource = $("#mobile-tab-source");
   const mhist = $("#mobile-tab-history");
   if (mview) mview.href = "#/wiki/" + targetId;
-  if (mtalk) mtalk.href = "#/talk/" + targetId;
   if (msource) msource.href = "#/source/" + targetId;
   if (mhist) mhist.href = "#/history/" + targetId;
 
   // Обновляем ссылки на инструменты
-  $("#tool-whatlinkshere").href = "#/whatlinkshere/" + targetId;
-  $("#tool-info").href = "#/info/" + targetId;
+  const toolLinks = $("#tool-whatlinkshere");
+  const toolInfo = $("#tool-info");
+  if (toolLinks) toolLinks.href = "#/whatlinkshere/" + targetId;
+  if (toolInfo) toolInfo.href = "#/info/" + targetId;
 }
 
 function setPage(title, html, id, options = {}) {
@@ -418,7 +476,7 @@ async function syncOnlineHistory() {
   if (_isSyncing) return;
   _isSyncing = true;
   try {
-    const res = await fetch("https://codeberg.org/api/v1/repos/zord/omg-samsa-note-wiki/commits?limit=30");
+    const res = await fetch("https://codeberg.org/api/v1/repos/zord/osn-wiki/commits?limit=30");
     if (!res.ok) return;
     const list = await res.json();
     if (!Array.isArray(list) || !list.length) return;
