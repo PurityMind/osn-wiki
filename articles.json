@@ -76,9 +76,15 @@
     "categories": ["События"]
   },
   {
- 	"id": "novyjgod25",
-  	"title": "Новый год 2025",
-  	"file": "novyjgod25.md",
+    "id": "novyjgod25",
+    "title": "Новый год 2025",
+    "file": "novyjgod25.md",
+    "categories": ["События", "Эры/периоды"]
+  },
+  {
+    "id": "ruslanwars",
+    "title": "Пиздолизовы войны",
+  	"file": "ruslanwars.md",
   	"categories": ["События", "Эры/периоды"]
   }
 ]
