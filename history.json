@@ -259,6 +259,12 @@
   ],
   "novyjgod25": [
     {
+      "hash": "c6bbf11",
+      "author": "wirosmango",
+      "date": "2026-11-02 00:19:04 +0300",
+      "message": "дописал статью про нг"
+    },
+    {
       "hash": "8343987",
       "author": "wirosmango",
       "date": "2026-10-31 23:30:41 +0300",
@@ -275,6 +281,14 @@
       "author": "wirosmango",
       "date": "2026-10-28 23:59:11 +0300",
       "message": "начал писать статью про нг 2025"
+    }
+  ],
+  "ruslanwars": [
+    {
+      "hash": "c6bbf11",
+      "author": "wirosmango",
+      "date": "2026-11-02 00:19:04 +0300",
+      "message": "дописал статью про нг"
     }
   ]
 }
