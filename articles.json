@@ -86,5 +86,11 @@
     "title": "Пиздолизовы войны",
   	"file": "ruslanwars.md",
   	"categories": ["События", "Эры/периоды"]
+  },
+  {
+    "id": "osn",
+    "title": "OMG SAMSA NOTE",
+  	"file": "osn.md",
+  	"categories": ["Каналы"]
   }
 ]
