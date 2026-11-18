@@ -92,5 +92,11 @@
     "title": "OMG SAMSA NOTE",
   	"file": "osn.md",
   	"categories": ["Каналы"]
+  },
+  {
+    "id": "click",
+    "title": "Да click ало",
+  	"file": "click.md",
+  	"categories": ["Мемы"]
   }
 ]
