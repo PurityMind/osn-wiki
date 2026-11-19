@@ -99,6 +99,12 @@
   ],
   "xiner": [
     {
+      "hash": "6457d37",
+      "author": "wirosmango",
+      "date": "2026-11-19 17:25:00 +0300",
+      "message": "статья про собутыльность"
+    },
+    {
       "hash": "a692c80",
       "author": "zord",
       "date": "2026-10-30 19:28:19 +0300",
@@ -198,6 +204,12 @@
     }
   ],
   "ruzlan": [
+    {
+      "hash": "6457d37",
+      "author": "wirosmango",
+      "date": "2026-11-19 17:25:00 +0300",
+      "message": "статья про собутыльность"
+    },
     {
       "hash": "ef760ae",
       "author": "wirosmango",
@@ -332,6 +344,20 @@
     }
   ],
   "proshivka": [
+    {
+      "hash": "6457d37",
+      "author": "wirosmango",
+      "date": "2026-11-19 17:25:00 +0300",
+      "message": "статья про собутыльность"
+    }
+  ],
+  "pizdjuk": [
+    {
+      "hash": "6457d37",
+      "author": "wirosmango",
+      "date": "2026-11-19 17:25:00 +0300",
+      "message": "статья про собутыльность"
+    },
     {
       "hash": "ae0e1bf",
       "author": "wirosmango",
