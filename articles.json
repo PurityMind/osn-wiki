@@ -98,5 +98,11 @@
     "title": "Да click ало",
   	"file": "click.md",
   	"categories": ["Мемы"]
+  },
+  {
+    "id": "proshivka",
+    "title": "prosh1vkayt",
+  	"file": "proshivka.md",
+  	"categories": ["Персонажи"]
   }
 ]
