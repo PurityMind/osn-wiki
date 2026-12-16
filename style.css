@@ -1117,7 +1117,10 @@ table.wikitable tr:hover td {
   gap: 8px;
 }
 .catlinks[hidden],
-.catlinks:empty,
+.catlinks:empty {
+  display: none !important;
+}
+/* Отдельным правилом: :has() не поддерживается в Safari < 15.4 и «ломает» весь список селекторов */
 .catlinks:not(:has(li)) {
   display: none !important;
 }
@@ -1547,6 +1550,7 @@ table.wikitable tr:hover td {
 
   /* Mobile Navigation Drawer (#mw-panel) */
   #mw-panel {
+    -webkit-overflow-scrolling: touch;
     position: fixed;
     top: 0;
     left: 0;

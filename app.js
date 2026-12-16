@@ -9,6 +9,47 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[c]));
 
+/* ---------- Совместимость со старыми WebKit (iOS 13–16) ---------- */
+
+// Выполняет шаг инициализации так, чтобы падение одного шага не ломало остальные
+function safe(name, fn) {
+  try {
+    fn();
+  } catch (err) {
+    if (window.console) console.error("[init] " + name + ":", err);
+  }
+}
+
+// MediaQueryList.addEventListener появился только в Safari 14, раньше — addListener
+function onMediaChange(mql, handler) {
+  if (mql.addEventListener) mql.addEventListener("change", handler);
+  else if (mql.addListener) mql.addListener(handler);
+}
+
+// navigator.clipboard — Safari 13.1+ и только в secure context; запасной вариант через execCommand
+function copyText(text, sourceEl) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(function () {});
+      return;
+    }
+  } catch (e) {}
+  try {
+    const el = sourceEl || document.createElement("textarea");
+    if (!sourceEl) {
+      el.value = text;
+      el.setAttribute("readonly", "");
+      el.style.position = "fixed";
+      el.style.opacity = "0";
+      document.body.appendChild(el);
+    }
+    el.select();
+    el.setSelectionRange(0, text.length);
+    document.execCommand("copy");
+    if (!sourceEl) document.body.removeChild(el);
+  } catch (e) {}
+}
+
 let ARTICLES = window.INITIAL_ARTICLES || [];
 const byId = {};
 const byTitle = {};
@@ -37,16 +78,18 @@ function indexArticles() {
 async function init() {
   // Мгновенная синхронная инициализация при наличии INITIAL_DATA
   if (ARTICLES.length > 0) {
-    indexArticles();
-    buildSidebar();
-    setupTheme();
-    setupSearch();
-    setupMenu();
-    setupModals();
-    setupWatchlist();
-    setupHovercards();
-    setupShortcuts();
-    setupTools();
+    safe("indexArticles", indexArticles);
+    safe("buildSidebar", buildSidebar);
+    safe("setupTheme", setupTheme);
+    safe("setupSearch", setupSearch);
+    safe("setupMenu", setupMenu);
+    safe("setupModals", setupModals);
+    safe("setupWatchlist", setupWatchlist);
+    safe("setupHovercards", setupHovercards);
+    safe("setupShortcuts", setupShortcuts);
+    safe("setupTools", setupTools);
+    window._listenersInitialized = true;
+    window.addEventListener("hashchange", route);
     route();
   }
 
@@ -80,7 +123,7 @@ async function init() {
   }
 
   // Фоновая загрузка всех текстов для поиска, всплывающих карточек и ссылок сюда
-  searchReady = preloadAllTexts().then(computeBacklinks);
+  searchReady = startSearchIndex();
 }
 
 function showFatalError(msg, err) {
@@ -109,6 +152,12 @@ async function getText(a) {
   return texts[a.id];
 }
 
+function startSearchIndex() {
+  return preloadAllTexts().then(computeBacklinks).catch((err) => {
+    if (window.console) console.error("[search] index:", err);
+  });
+}
+
 async function preloadAllTexts() {
   await Promise.all(ARTICLES.map(getText));
 }
@@ -117,8 +166,9 @@ function computeBacklinks() {
   backlinks = {};
   for (const a of ARTICLES) {
     const raw = texts[a.id] || "";
-    const matches = raw.matchAll(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g);
-    for (const match of matches) {
+    const linkRe = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
+    let match;
+    while ((match = linkRe.exec(raw)) !== null) {
       const targetStr = match[1].trim();
       const target = byTitle[targetStr.toLowerCase()] || byId[targetStr];
       if (target && target.id !== a.id) {
@@ -195,12 +245,12 @@ function setupTheme() {
   updateButtons(getTheme());
 
   if (window.matchMedia) {
-    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+    onMediaChange(window.matchMedia("(prefers-color-scheme: dark)"), (e) => {
       try {
         if (!localStorage.getItem("omg_wiki_theme")) {
           setTheme(e.matches ? "dark" : "light");
         }
-      } catch {}
+      } catch (err) {}
     });
   }
 }
@@ -222,8 +272,10 @@ function setupMenu() {
   if (backdrop) {
     backdrop.onclick = closeMenu;
   }
+  // Внутри ссылки лежат <span> и <svg>, поэтому tagName === "A" почти никогда не срабатывает
   $("#mw-panel").addEventListener("click", (e) => {
-    if (e.target.tagName === "A") closeMenu();
+    const link = e.target.closest ? e.target.closest("a") : null;
+    if (link) closeMenu();
   });
 }
 
@@ -484,9 +536,11 @@ async function syncOnlineHistory() {
     let updated = false;
     for (const item of list) {
       const hash = (item.sha || "").substring(0, 7);
-      const author = item.commit?.author?.name || item.author?.login || "Участник";
-      const date = item.commit?.author?.date || item.created;
-      const message = (item.commit?.message || "").trim();
+      const commitInfo = item.commit || {};
+      const commitAuthor = commitInfo.author || {};
+      const author = commitAuthor.name || (item.author && item.author.login) || "Участник";
+      const date = commitAuthor.date || item.created;
+      const message = (commitInfo.message || "").trim();
       const files = (item.files || []).map((f) => f.filename);
 
       for (const a of ARTICLES) {
@@ -555,7 +609,7 @@ window.copySource = function() {
   const area = $("#raw-source-area");
   if (area) {
     area.select();
-    navigator.clipboard.writeText(area.value);
+    copyText(area.value, area);
     showToast("Исходный код статьи скопирован в буфер обмена");
   }
 };
@@ -904,7 +958,7 @@ function setupSearch() {
     const q = input.value.trim();
     if (!q) return hide();
 
-    if (!searchReady) searchReady = preloadAllTexts().then(computeBacklinks);
+    if (!searchReady) searchReady = startSearchIndex();
     await searchReady;
 
     if (input.value.trim() !== q) return;
@@ -983,7 +1037,7 @@ function setupSearch() {
         mobileBox.hidden = true;
         return;
       }
-      if (!searchReady) searchReady = preloadAllTexts().then(computeBacklinks);
+      if (!searchReady) searchReady = startSearchIndex();
       await searchReady;
       if (mobileInput.value.trim() !== q) return;
 
@@ -1114,7 +1168,8 @@ function setupHovercards() {
       }
 
       const plain = raw.replace(/[#*_`>\[\]|]/g, "").replace(/\s+/g, " ").trim();
-      const firstSentence = plain.split(/(?<=[.!?])\s+/)[0] || plain.slice(0, 140);
+      const sentenceMatch = plain.match(/^[\s\S]*?[.!?](?=\s|$)/);
+      const firstSentence = (sentenceMatch ? sentenceMatch[0] : plain) || plain.slice(0, 140);
 
       const titleEl = card.querySelector(".mwe-popups-title");
       if (titleEl) titleEl.textContent = a.title;
@@ -1189,11 +1244,11 @@ function setupWatchlist() {
     if (idx >= 0) {
       list.splice(idx, 1);
       setWatchlist(list);
-      showToast(`Статья «${byId[currentArticleId]?.title || currentArticleId}» удалена из списка наблюдения`);
+      showToast(`Статья «${(byId[currentArticleId] || {}).title || currentArticleId}» удалена из списка наблюдения`);
     } else {
       list.push(currentArticleId);
       setWatchlist(list);
-      showToast(`Статья «${byId[currentArticleId]?.title || currentArticleId}» добавлена в список наблюдения`);
+      showToast(`Статья «${(byId[currentArticleId] || {}).title || currentArticleId}» добавлена в список наблюдения`);
     }
     updateWatchButton(currentArticleId);
   };
@@ -1217,7 +1272,7 @@ function setupTools() {
   $("#tool-permalink").onclick = (e) => {
     e.preventDefault();
     const url = location.href;
-    navigator.clipboard.writeText(url);
+    copyText(url);
     showToast("Постоянная ссылка скопирована в буфер обмена");
   };
 
