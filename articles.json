@@ -110,5 +110,23 @@
     "title": "Нико ваншоь пиздюк",
   	"file": "pizdjuk.md",
   	"categories": ["Мемы"]
+  },
+  {
+    "id": "novyjgod27",
+    "title": "Новый год 2027",
+    "file": "novyjgod27.md",
+    "categories": ["События", "Эры/периоды"]
+  },
+  {
+    "id": "xyegrad",
+    "title": "Сервер Хуеград",
+    "file": "xyegrad.md",
+    "categories": ["Minecraft"]
+  },
+  {
+    "id": "huegrad",
+    "title": "Хуеград",
+    "file": "huegrad.md",
+    "categories": ["Minecraft"]
   }
 ]
