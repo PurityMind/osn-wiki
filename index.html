@@ -6,12 +6,24 @@
   <title>OMG SAMSA NOTE Wiki</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <script>
-  window.onerror = function (msg, src, line, col) {
-    var d = document.createElement("pre");
-    d.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99999;margin:0;padding:8px;background:#fee;color:#900;font:11px monospace;white-space:pre-wrap;max-height:50%;overflow:auto";
-    d.textContent = msg + "\n" + String(src).split("/").pop() + ":" + line + ":" + col;
-    (document.body || document.documentElement).appendChild(d);
-  };
+  (function () {
+    function show(t) {
+      var d = document.createElement("pre");
+      d.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99999;margin:0;padding:8px;background:#fee;color:#900;font:11px monospace;white-space:pre-wrap;max-height:50%;overflow:auto";
+      d.textContent = t;
+      (document.body  document.documentElement).appendChild(d);
+    }
+    window.addEventListener("error", function (e) {
+      var t = e.target;
+      if (t && t !== window && (t.src  t.href)) { show("LOAD FAIL: " + (t.src  t.href)); return; }
+      show("ERR: " + e.message + "\n" + (e.filename  "?") + ":" + e.lineno + ":" + e.colno +
+           (e.error && e.error.stack ? "\n" + e.error.stack : ""));
+    }, true);
+    window.addEventListener("unhandledrejection", function (e) {
+      var r = e.reason;
+      show("PROMISE: " + (r && r.stack ? r.stack : r));
+    });
+  })();
   </script>
   <script>
     (function() {
