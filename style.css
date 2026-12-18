@@ -918,6 +918,20 @@ sup.reference {
 }
 sup.reference a {
   color: var(--accent);
+  text-decoration: none;
+  display: inline-block;
+  padding: 0 3px;
+}
+sup.reference,
+ol.references li {
+  transition: background-color 0.4s;
+}
+.cite-target {
+  background-color: rgba(255, 200, 0, 0.3);
+}
+.mw-cite-backlink a {
+  display: inline-block;
+  padding: 0 4px;
 }
 ol.references {
   font-size: 13px;
@@ -1651,3 +1665,40 @@ table.wikitable tr:hover td {
     text-decoration: underline;
   }
 }
+
+
+/* HTML в статьях (details, kbd, mark, media) */
+#article details {
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  padding: 6px 12px;
+  margin: 0.8em 0;
+}
+#article details[open] > summary {
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+#article summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+#article kbd {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 85%;
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  background: var(--bg-surface);
+}
+#article mark {
+  background-color: rgba(255, 200, 0, 0.35);
+  color: inherit;
+  padding: 0 2px;
+}
+#article video,
+#article audio {
+  max-width: 100%;
+}
+#article img[align="right"] { float: right; margin-left: 16px; }
+#article img[align="left"] { float: left; margin-right: 16px; }
