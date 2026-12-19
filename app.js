@@ -88,6 +88,7 @@ async function init() {
     safe("setupHovercards", setupHovercards);
     safe("setupShortcuts", setupShortcuts);
     safe("setupTools", setupTools);
+    safe("setupFootnotes", setupFootnotes);
     window._listenersInitialized = true;
     window.addEventListener("hashchange", route);
     route();
@@ -409,6 +410,28 @@ function showNotFound(what) {
   );
 }
 
+// Тексты из data.js отдаются мгновенно, но могут устареть (если data.js не пересобрали после правки .md).
+// Поэтому при открытии статьи один раз за сессию тихо проверяем актуальный файл и, если он отличается, обновляем страницу.
+const refreshedTexts = {};
+function refreshArticleText(a, contentSub) {
+  if (refreshedTexts[a.id] || typeof fetch !== "function") return;
+  refreshedTexts[a.id] = true;
+  fetch("articles/" + a.file, { cache: "no-cache" })
+    .then((r) => (r.ok ? r.text() : null))
+    .then((fresh) => {
+      if (fresh === null || fresh === texts[a.id]) return;
+      texts[a.id] = fresh;
+      if (currentArticleId !== a.id) return; // пользователь уже ушёл на другую страницу
+      const y = window.pageYOffset || 0;
+      const toc = document.getElementById("toc");
+      if (toc) toc.remove();
+      $("#article").innerHTML = renderMarkdown(fresh, a.id);
+      buildToc();
+      window.scrollTo(0, y);
+    })
+    .catch(() => {});
+}
+
 async function showArticle(id) {
   let a = byId[id];
   let redirectedFrom = null;
@@ -431,6 +454,7 @@ async function showArticle(id) {
 
   setPage(a.title, renderMarkdown(md, a.id), a.id, { contentSub });
   buildToc();
+  refreshArticleText(a, contentSub);
 
   const cats = a.categories || [];
   const catlinksEl = $("#catlinks");
@@ -752,6 +776,7 @@ function renderMarkdown(md, articleId) {
   md = parts
     .map((part, i) => {
       if (i % 2 === 1) return part; // код не трогаем
+      part = part.replace(/\[\^(\d+)\](?!:)/g, "<sup>[$1]</sup>"); // короткая запись маркера: [^1]
       return part.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, target, label) => {
         const t = target.trim();
         const a = byTitle[t.toLowerCase()] || byId[t];
@@ -762,13 +787,13 @@ function renderMarkdown(md, articleId) {
       });
     })
     .join("");
+  md = normalizeNotesSection(md);
 
   // Рендер через Marked
   let html = marked.parse(md, { gfm: true, breaks: false });
 
   // Пост-обработка HTML через временный контейнер
-  const div = document.createElement("div");
-  div.innerHTML = html;
+  const div = sanitizeToElement(html);
 
   // 1. Превращаем 2-колоночные таблицы карточек в полноценные Wikipedia Infoboxes
   const tables = div.querySelectorAll("table");
@@ -842,15 +867,218 @@ function renderMarkdown(md, articleId) {
   });
 
   // 4. Сноски / Примечания
-  div.querySelectorAll("ol li").forEach((li) => {
-    if (li.textContent.trim().startsWith("^")) {
-      li.parentElement.classList.add("references");
-      li.innerHTML = `<span class="mw-cite-backlink"><a href="#" onclick="event.preventDefault(); window.scrollTo({top:0, behavior:'smooth'});">^</a></span> ` +
-        li.innerHTML.replace(/^\s*\^\s*/, "");
-    }
-  });
+  buildFootnotes(div, articleId);
 
   return div.innerHTML;
+}
+
+/* ---------- Безопасный HTML в статьях (как на GitHub) ---------- */
+
+// Разрешённые теги. Всё остальное «разворачивается» (остаётся текст),
+// а опасные теги (script, iframe, style, svg…) удаляются вместе с содержимым.
+const HTML_ALLOWED_TAGS = new Set((
+  "a abbr b bdo blockquote br caption cite code col colgroup dd del details dfn div dl dt em " +
+  "figcaption figure h1 h2 h3 h4 h5 h6 hr i img ins kbd li mark ol p picture pre q rp rt ruby " +
+  "s samp small source span strike strong sub summary sup table tbody td tfoot th thead tr tt u ul var wbr " +
+  "video audio"
+).split(" "));
+
+const HTML_DROP_TAGS = new Set((
+  "script style iframe frame frameset object embed applet noscript template textarea title head " +
+  "link meta base form input button select option svg math canvas dialog"
+).split(" "));
+
+// Разрешённые атрибуты: общие для всех тегов + для конкретных
+const HTML_GLOBAL_ATTRS = ["title", "lang", "dir", "align"];
+const HTML_TAG_ATTRS = {
+  a: ["href"],
+  img: ["src", "alt", "width", "height", "valign", "hspace", "vspace"],
+  source: ["src", "srcset", "type", "media"],
+  video: ["src", "poster", "controls", "loop", "muted", "playsinline", "preload", "width", "height"],
+  audio: ["src", "controls", "loop", "muted", "preload"],
+  td: ["colspan", "rowspan", "valign", "headers"],
+  th: ["colspan", "rowspan", "valign", "scope", "abbr", "headers"],
+  col: ["span", "width", "valign"],
+  colgroup: ["span", "width", "valign"],
+  ol: ["start", "type", "reversed"],
+  li: ["value"],
+  details: ["open"],
+  table: ["border", "cellpadding", "cellspacing", "width"]
+};
+// class разрешён только для служебных ссылок самой вики ([[...]] превращаются в такие <a>)
+const HTML_SAFE_CLASSES = ["mw-wiki-link", "new"];
+const HTML_URL_ATTRS = ["href", "src", "poster"];
+
+function isSafeUrl(value, isMedia) {
+  // Убираем пробелы и управляющие символы: так «обходят» проверку (java\tscript:)
+  const v = String(value).replace(/[\u0000-\u0020\u007f-\u009f\u00ad\u200b-\u200f\u2028\u2029\ufeff]/g, "");
+  const m = /^([a-z][a-z0-9+.\-]*):/i.exec(v);
+  if (!m) return true; // относительная ссылка или #якорь
+  const scheme = m[1].toLowerCase();
+  if (scheme === "http" || scheme === "https") return true;
+  if (!isMedia && (scheme === "mailto" || scheme === "tel")) return true;
+  if (isMedia && scheme === "data") return /^data:image\/(png|gif|jpe?g|webp);/i.test(v);
+  return false;
+}
+
+function sanitizeAttrs(el, tag) {
+  const allowed = HTML_GLOBAL_ATTRS.concat(HTML_TAG_ATTRS[tag] || []);
+  [...el.attributes].forEach((attr) => {
+    const name = attr.name.toLowerCase();
+    let keep = allowed.indexOf(name) !== -1;
+    if (name === "class" && tag === "a") {
+      const safe = attr.value.split(/\s+/).filter((c) => HTML_SAFE_CLASSES.indexOf(c) !== -1);
+      if (safe.length) { el.setAttribute("class", safe.join(" ")); keep = true; }
+      else keep = false;
+      if (!keep) el.removeAttribute(attr.name);
+      return;
+    }
+    if (name === "data-page" && tag === "a" && /(^|\s)mw-wiki-link(\s|$)/.test(el.getAttribute("class") || "")) keep = true;
+    if (keep && HTML_URL_ATTRS.indexOf(name) !== -1 && !isSafeUrl(attr.value, tag !== "a")) keep = false;
+    if (keep && name === "srcset") {
+      keep = attr.value.split(",").every((part) => isSafeUrl(part.trim().split(/\s+/)[0], true));
+    }
+    if (!keep) el.removeAttribute(attr.name);
+  });
+}
+
+function sanitizeNode(parent) {
+  [...parent.childNodes].forEach((node) => {
+    if (node.nodeType === 3) return; // текст
+    if (node.nodeType !== 1) { parent.removeChild(node); return; } // комментарии и прочее
+    const tag = node.tagName.toLowerCase();
+    if (HTML_DROP_TAGS.has(tag)) { parent.removeChild(node); return; }
+    sanitizeNode(node);
+    if (!HTML_ALLOWED_TAGS.has(tag)) {
+      while (node.firstChild) parent.insertBefore(node.firstChild, node);
+      parent.removeChild(node);
+      return;
+    }
+    sanitizeAttrs(node, tag);
+  });
+}
+
+// HTML парсится в «инертном» документе: там не загружаются картинки и не выполняются обработчики,
+// поэтому ничего не успеет сработать до очистки.
+function sanitizeToElement(html) {
+  const doc = document.implementation.createHTMLDocument("");
+  const div = doc.createElement("div");
+  div.innerHTML = html;
+  sanitizeNode(div);
+  return div;
+}
+
+/* ---------- Примечания (сноски) ---------- */
+
+// В разделе «Примечания» приводим «1 - текст» к обычному нумерованному списку «1. текст»
+function normalizeNotesSection(md) {
+  const lines = md.split("\n");
+  let inNotes = false;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].replace(/\r$/, "");
+    if (/^#{1,6}\s/.test(line)) {
+      inNotes = /^##\s+(Примечания|Сноски)\s*$/i.test(line);
+      continue;
+    }
+    if (inNotes) {
+      const m = /^\s*(\d+)\s*[-–—]\s+(.*)$/.exec(line);
+      if (m) lines[i] = m[1] + ". " + m[2];
+    }
+  }
+  return lines.join("\n");
+}
+
+// Превращаем <sup>[N]</sup> в ссылки на примечания, а в списке добавляем обратные ссылки «^».
+// Ссылки идут через data-cite, а не через #якорь: hash занят роутером (#/wiki/...).
+function buildFootnotes(div, articleId) {
+  let list = null;
+  div.querySelectorAll("h2").forEach((h) => {
+    if (list) return;
+    const first = h.childNodes[0] ? h.childNodes[0].textContent : h.textContent;
+    const title = first.trim().toLowerCase();
+    if (title !== "примечания" && title !== "сноски") return;
+    let el = h.nextElementSibling;
+    while (el && el.tagName !== "H2") {
+      if (el.tagName === "OL") { list = el; break; }
+      el = el.nextElementSibling;
+    }
+  });
+  if (!list) {
+    // старый формат: любой нумерованный список, пункты которого начинаются с «^»
+    div.querySelectorAll("ol").forEach((ol) => {
+      const li = ol.querySelector("li");
+      if (!list && li && li.textContent.trim().charAt(0) === "^") list = ol;
+    });
+  }
+  if (!list) return;
+
+  const items = [...list.children].filter((n) => n.tagName === "LI");
+  const start = parseInt(list.getAttribute("start"), 10) || 1;
+  const prefix = "cite-" + articleId + "-";
+  const refs = {};
+
+  // Маркеры в тексте
+  div.querySelectorAll("sup").forEach((sup) => {
+    if (list.contains(sup)) return;
+    const m = /^\[(\d+)\]$/.exec(sup.textContent.trim());
+    if (!m) return;
+    const n = parseInt(m[1], 10);
+    if (!items[n - start]) return; // примечания с таким номером нет — оставляем как есть
+    refs[n] = refs[n] || [];
+    const id = prefix + "ref-" + n + "-" + (refs[n].length + 1);
+    refs[n].push(id);
+    sup.className = "reference";
+    sup.id = id;
+    sup.innerHTML = '<a href="#" data-cite="' + esc(prefix + "note-" + n) + '" title="Перейти к примечанию">[' + n + "]</a>";
+  });
+
+  // Сам список
+  list.classList.add("references");
+  items.forEach((li, i) => {
+    const n = start + i;
+    li.id = prefix + "note-" + n;
+    const html = li.innerHTML;
+    const hadCaret = /^\s*\^/.test(html);
+    const ids = refs[n] || [];
+    let back = "";
+    if (ids.length === 1) {
+      back = '<span class="mw-cite-backlink"><a href="#" data-cite="' + esc(ids[0]) + '" title="Вернуться к тексту">^</a></span> ';
+    } else if (ids.length > 1) {
+      back = '<span class="mw-cite-backlink">^ ' + ids.map((id, k) =>
+        '<a href="#" data-cite="' + esc(id) + '" title="Вернуться к тексту">' + String.fromCharCode(97 + (k % 26)) + "</a>"
+      ).join(" ") + "</span> ";
+    } else if (hadCaret) {
+      back = '<span class="mw-cite-backlink"><a href="#" data-cite="top" title="Наверх">^</a></span> ';
+    }
+    li.innerHTML = back + html.replace(/^\s*\^\s*/, "");
+  });
+}
+
+function scrollToY(y) {
+  // scrollTo({behavior}) есть не везде (iOS < 14/15.4), поэтому проверяем поддержку
+  if ("scrollBehavior" in document.documentElement.style) {
+    try { window.scrollTo({ top: y, behavior: "smooth" }); return; } catch (e) {}
+  }
+  window.scrollTo(0, y);
+}
+
+function setupFootnotes() {
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest ? e.target.closest("a[data-cite]") : null;
+    if (!a) return;
+    e.preventDefault();
+    const key = a.getAttribute("data-cite");
+    if (key === "top") { scrollToY(0); return; }
+    const el = document.getElementById(key);
+    if (!el) return;
+    const bar = document.getElementById("mw-header-mobile");
+    const sticky = bar && /sticky|fixed/.test(window.getComputedStyle(bar).position);
+    const offset = (sticky ? bar.offsetHeight : 0) + 12;
+    const top = el.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop) - offset;
+    scrollToY(Math.max(0, top));
+    el.classList.add("cite-target");
+    setTimeout(() => el.classList.remove("cite-target"), 2500);
+  });
 }
 
 /* ---------- Оглавление (TOC) ---------- */
@@ -1116,7 +1344,7 @@ function performSearch(q) {
 }
 
 function snippetFor(text, word) {
-  const plain = text.replace(/[#*_`>\[\]|]/g, "").replace(/\s+/g, " ");
+  const plain = text.replace(/<[^>]+>/g, " ").replace(/[#*_`>\[\]|]/g, "").replace(/\s+/g, " ");
   const i = plain.toLowerCase().indexOf(word);
   if (i < 0) return esc(plain.slice(0, 90)) + "…";
   const from = Math.max(0, i - 25);
@@ -1167,7 +1395,7 @@ function setupHovercards() {
         return;
       }
 
-      const plain = raw.replace(/[#*_`>\[\]|]/g, "").replace(/\s+/g, " ").trim();
+      const plain = raw.replace(/<[^>]+>/g, " ").replace(/[#*_`>\[\]|]/g, "").replace(/\s+/g, " ").trim();
       const sentenceMatch = plain.match(/^[\s\S]*?[.!?](?=\s|$)/);
       const firstSentence = (sentenceMatch ? sentenceMatch[0] : plain) || plain.slice(0, 140);
 
