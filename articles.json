@@ -128,5 +128,11 @@
     "title": "Хуеград",
     "file": "huegrad.md",
     "categories": ["Minecraft"]
+  },
+  {
+  	"id": "meltude",
+  	"title": "meltude",
+  	"file": "meltude.md",
+  	"categories": ["Персонажи"]
   }
 ]
