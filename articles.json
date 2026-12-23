@@ -78,6 +78,7 @@
   {
     "id": "novyjgod25",
     "title": "Новый год 2025",
+    "aliases": "нг 2025",
     "file": "novyjgod25.md",
     "categories": ["События", "Эры/периоды"]
   },
@@ -102,6 +103,7 @@
   {
     "id": "proshivka",
     "title": "prosh1vkayt",
+    "aliases": ["Ваня", "Собутыльник"],
   	"file": "proshivka.md",
   	"categories": ["Персонажи"]
   },
@@ -114,6 +116,7 @@
   {
     "id": "novyjgod27",
     "title": "Новый год 2027",
+    "aliases": "нг 2027",
     "file": "novyjgod27.md",
     "categories": ["События", "Эры/периоды"]
   },
@@ -134,5 +137,11 @@
   	"title": "meltude",
   	"file": "meltude.md",
   	"categories": ["Персонажи"]
+  },
+  {
+  	"id": "channelbirth",
+  	"title": "Создание канала",
+  	"file": "channelbirth.md",
+  	"categories": ["Эры/периоды"]
   }
 ]

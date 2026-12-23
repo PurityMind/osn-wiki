@@ -17,6 +17,12 @@
   ],
   "markdown": [
     {
+      "hash": "1b82b77",
+      "author": "wirosmango",
+      "date": "2026-12-18 23:41:54 +0300",
+      "message": "Добавлена поддержка HTML кода"
+    },
+    {
       "hash": "e5b30ac",
       "author": "zord",
       "date": "2026-10-24 17:23:54 +0300",
@@ -98,6 +104,24 @@
     }
   ],
   "xiner": [
+    {
+      "hash": "837c373",
+      "author": "wirosmango",
+      "date": "2026-12-19 13:00:23 +0300",
+      "message": "и добавить список"
+    },
+    {
+      "hash": "e9e828e",
+      "author": "wirosmango",
+      "date": "2026-12-19 12:59:23 +0300",
+      "message": "тогда уж вынести все личности в абзац отдельный"
+    },
+    {
+      "hash": "2be4ffb",
+      "author": "zord",
+      "date": "2026-12-19 10:13:17 +0100",
+      "message": "dfgdhkjsejo;erkbcxvgbngdf"
+    },
     {
       "hash": "83b5b41",
       "author": "wirosmango",
@@ -373,6 +397,18 @@
   ],
   "novyjgod27": [
     {
+      "hash": "957e889",
+      "author": "wirosmango",
+      "date": "2026-12-20 23:58:50 +0300",
+      "message": "спецсимвол посеял"
+    },
+    {
+      "hash": "e4c3648",
+      "author": "wirosmango",
+      "date": "2026-12-20 23:55:38 +0300",
+      "message": "начинаю репортаж про нг 2027"
+    },
+    {
       "hash": "79a4904",
       "author": "wirosmango",
       "date": "2026-12-16 22:20:36 +0300",
@@ -405,6 +441,20 @@
       "author": "wirosmango",
       "date": "2026-12-16 22:20:36 +0300",
       "message": "чёто наделал фигни какой-то"
+    }
+  ],
+  "meltude": [
+    {
+      "hash": "6d8785c",
+      "author": "wirosmango",
+      "date": "2026-12-19 12:51:38 +0300",
+      "message": "lkfjvklrntrlkgn"
+    },
+    {
+      "hash": "83b5b41",
+      "author": "wirosmango",
+      "date": "2026-12-18 21:01:32 +0300",
+      "message": "pisya"
     }
   ]
 }
