@@ -241,6 +241,12 @@
   ],
   "ruzlan": [
     {
+      "hash": "1b58437",
+      "author": "wirosmango",
+      "date": "2026-12-23 23:11:11 +0300",
+      "message": "вспомнил про статью о русике"
+    },
+    {
       "hash": "6457d37",
       "author": "wirosmango",
       "date": "2026-11-19 17:25:00 +0300",
@@ -381,6 +387,12 @@
   ],
   "proshivka": [
     {
+      "hash": "1b58437",
+      "author": "wirosmango",
+      "date": "2026-12-23 23:11:11 +0300",
+      "message": "вспомнил про статью о русике"
+    },
+    {
       "hash": "6457d37",
       "author": "wirosmango",
       "date": "2026-11-19 17:25:00 +0300",
@@ -396,6 +408,12 @@
     }
   ],
   "novyjgod27": [
+    {
+      "hash": "1b58437",
+      "author": "wirosmango",
+      "date": "2026-12-23 23:11:11 +0300",
+      "message": "вспомнил про статью о русике"
+    },
     {
       "hash": "957e889",
       "author": "wirosmango",
@@ -455,6 +473,14 @@
       "author": "wirosmango",
       "date": "2026-12-18 21:01:32 +0300",
       "message": "pisya"
+    }
+  ],
+  "channelbirth": [
+    {
+      "hash": "1b58437",
+      "author": "wirosmango",
+      "date": "2026-12-23 23:11:11 +0300",
+      "message": "вспомнил про статью о русике"
     }
   ]
 }
