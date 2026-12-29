@@ -143,5 +143,11 @@
   	"title": "Создание канала",
   	"file": "channelbirth.md",
   	"categories": ["Эры/периоды"]
+  },
+  {
+  	"id": "well1367",
+  	"title": "This is Well",
+  	"file": "well1367.md",
+  	"categories": ["Персонажи"]
   }
 ]
