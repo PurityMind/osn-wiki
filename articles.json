@@ -149,5 +149,11 @@
   	"title": "This is Well",
   	"file": "well1367.md",
   	"categories": ["Персонажи"]
+  },
+  {
+  	"id": "summer25",
+  	"title": "Лето 2025",
+  	"file": "summer25.md",
+  	"categories": ["Эры/периоды"]
   }
 ]
